@@ -1,0 +1,100 @@
+﻿@model Inventory.Web.Pages.Computers.DetailsModel
+
+@using Inventory.Core.Enums
+@using Inventory.Web.Presentation
+
+<details class="inventory-section">
+    <summary>Состояние сбора данных</summary>
+
+    <div class="inventory-section-body">
+
+        @if (Model.LastResult is { } result)
+        {
+            <dl class="inventory-properties">
+                <dt>Последнее завершённое задание</dt>
+                <dd>@result.ScanRunId</dd>
+
+                <dt>Результат задания для компьютера</dt>
+                <dd class="@StatusDisplay.ScanClass(result.Status)">
+                    @StatusDisplay.ScanText(result.Status)
+                </dd>
+
+                <dt>Время завершения</dt>
+                <dd>@InventoryDisplay.Value(result.CompletedAt)</dd>
+
+                <dt>Ошибка</dt>
+                <dd>@InventoryDisplay.Value(result.ErrorMessage)</dd>
+            </dl>
+        }
+
+        <div class="table-responsive">
+            <table class="table inventory-table">
+                <thead>
+                    <tr>
+                        <th>Категория</th>
+                        <th>Базовый сбор</th>
+                        <th>Последний результат задания</th>
+                        <th>Получено записей</th>
+                        <th>Время наблюдения</th>
+                        <th>Диагностика</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var category in
+                        Enum.GetValues<InventoryCategory>())
+                    {
+                        var categoryResult = Model.LastResult?
+                            .CategoryResults
+                            .FirstOrDefault(x =>
+                                x.Category == category);
+
+                        var status = categoryResult?.Status
+                            ?? CategoryStatus.NotCollected;
+
+                        var hasBaseline = Model.Computer
+                            .BaselineCategories
+                            .Contains(category);
+
+                        <tr>
+                            <td>
+                                @InventoryDisplay.CategoryName(category)
+                            </td>
+
+                            <td>
+                                @(category == InventoryCategory.CurrentUser
+                                    ? "Не применяется"
+                                    : hasBaseline
+                                        ? "Выполнен"
+                                        : "Не сформирован")
+                            </td>
+
+                            <td class="@StatusDisplay.CategoryClass(status)">
+                                @StatusDisplay.CategoryText(status)
+                            </td>
+
+                            <td>
+                                @InventoryDisplay.Value(categoryResult?.Count)
+                            </td>
+
+                            <td>
+                                @InventoryDisplay.Value(categoryResult?.ObservedAt)
+                            </td>
+
+                            <td>
+                                @InventoryDisplay.Value(categoryResult?.ErrorMessage)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <p class="small text-muted mt-3 mb-0">
+            Результаты относятся к последнему завершённому
+            заданию для компьютера, а не обязательно
+            к моменту получения сохранённых характеристик.
+        </p>
+
+    </div>
+</details>

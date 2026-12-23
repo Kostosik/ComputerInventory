@@ -1,0 +1,191 @@
+﻿@page
+@model Inventory.Web.Pages.History.IndexModel
+
+@using Inventory.Core.Enums
+@using Inventory.Web.Presentation
+
+@{
+    ViewData["Title"] = "История изменений";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">История изменений</h1>
+
+        @if (Model.ComputerId.HasValue)
+        {
+            <a asp-page="/Computers/Details"
+               asp-route-id="@Model.ComputerId">
+                @Model.ComputerName
+            </a>
+        }
+    </div>
+
+    <span class="text-muted">
+        Найдено: @Model.TotalCount
+    </span>
+</div>
+
+<div class="content-panel mb-3">
+
+    <form method="get"
+          class="row g-3 align-items-end">
+
+        @if (Model.ComputerId.HasValue)
+        {
+            <input type="hidden" asp-for="ComputerId" />
+        }
+        else
+        {
+            <div class="col-lg-3">
+                <label asp-for="Search"
+                       class="form-label">
+                    Компьютер
+                </label>
+
+                <input asp-for="Search"
+                       class="form-control"
+                       maxlength="200"
+                       placeholder="Имя компьютера" />
+            </div>
+        }
+
+        <div class="col-lg-3">
+            <label asp-for="Category"
+                   class="form-label">
+                Категория
+            </label>
+
+            <select asp-for="Category"
+                    class="form-select">
+
+                <option value="">Все категории</option>
+
+                @foreach (var category in
+                    Enum.GetValues<InventoryCategory>())
+                {
+                    <option value="@category">
+                        @InventoryDisplay.CategoryName(category)
+                    </option>
+                }
+
+            </select>
+        </div>
+
+        <div class="col-lg-2">
+            <label asp-for="ChangeType"
+                   class="form-label">
+                Тип изменения
+            </label>
+
+            <select asp-for="ChangeType"
+                    class="form-select">
+
+                <option value="">Все типы</option>
+
+                @foreach (var type in
+                    Enum.GetValues<InventoryChangeType>())
+                {
+                    <option value="@type">
+                        @ChangeDisplay.TypeText(type)
+                    </option>
+                }
+
+            </select>
+        </div>
+
+        <div class="col-lg-2">
+            <label asp-for="From" class="form-label">
+                С даты (UTC)
+            </label>
+
+            <input asp-for="From"
+                   type="date"
+                   class="form-control" />
+        </div>
+
+        <div class="col-lg-2">
+            <label asp-for="To" class="form-label">
+                По дату (UTC)
+            </label>
+
+            <input asp-for="To"
+                   type="date"
+                   class="form-control" />
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Найти
+            </button>
+
+            <a asp-page="./Index"
+               asp-route-ComputerId="@Model.ComputerId"
+               class="btn btn-outline-secondary">
+                Сбросить
+            </a>
+
+            @if (Model.ComputerId.HasValue)
+            {
+                <a asp-page="./Index"
+                   class="btn btn-outline-secondary">
+                    Все компьютеры
+                </a>
+            }
+
+        </div>
+
+    </form>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="content-panel text-center text-muted py-5">
+        Изменения не найдены.
+    </div>
+}
+
+@foreach (var item in Model.Items)
+{
+    <partial name="_ChangeItem" model="item" />
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-3"
+         aria-label="Страницы истории">
+
+        <ul class="pagination pagination-sm">
+
+            @for (var number = Math.Max(1, Model.PageNumber - 3);
+                  number <= Math.Min(
+                      Model.TotalPages, Model.PageNumber + 3);
+                  number++)
+            {
+                <li class="page-item @(number == Model.PageNumber ? "active" : "")">
+
+                    <a class="page-link"
+                       asp-page="./Index"
+                       asp-route-ComputerId="@Model.ComputerId"
+                       asp-route-Search="@Model.Search"
+                       asp-route-Category="@Model.Category"
+                       asp-route-ChangeType="@Model.ChangeType"
+                       asp-route-From="@(Model.From?.ToString("yyyy-MM-dd"))"
+                       asp-route-To="@(Model.To?.ToString("yyyy-MM-dd"))"
+                       asp-route-PageNumber="@number">
+                        @number
+                    </a>
+
+                </li>
+            }
+
+        </ul>
+
+        <div class="small text-muted">
+            Страница @Model.PageNumber из @Model.TotalPages
+        </div>
+
+    </nav>
+}

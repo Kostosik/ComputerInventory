@@ -1,0 +1,115 @@
+﻿@page "{id:guid}"
+@model Inventory.Web.Pages.Computers.DetailsModel
+
+@using Inventory.Web.Presentation
+
+@{
+    var computer = Model.Computer;
+
+    ViewData["Title"] = computer.Hostname;
+}
+
+<div class="mb-3">
+    <a asp-page="./Index">
+        ← Компьютеры
+    </a>
+</div>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            @computer.Hostname
+        </h1>
+
+        <div class="text-muted">
+            @computer.Fqdn
+        </div>
+    </div>
+
+<div class="d-flex align-items-center gap-3">
+
+    <span class="@StatusDisplay.DirectoryClass(computer.DirectoryStatus)">
+        @StatusDisplay.DirectoryText(computer.DirectoryStatus)
+    </span>
+
+    <a asp-page="/History/Index"
+       asp-route-ComputerId="@computer.Id"
+       class="btn btn-outline-secondary">
+
+        История изменений
+
+    </a>
+
+</div>
+</div>
+
+<div class="content-panel mb-3">
+    <dl class="inventory-properties">
+
+        <dt>Производитель</dt>
+        <dd>@InventoryDisplay.Value(computer.Manufacturer)</dd>
+
+        <dt>Модель</dt>
+        <dd>@InventoryDisplay.Value(computer.Model)</dd>
+
+        <dt>Серийный номер</dt>
+        <dd>@InventoryDisplay.Value(computer.SerialNumber)</dd>
+
+        <dt>Аппаратный UUID</dt>
+        <dd>@InventoryDisplay.Value(computer.HardwareUuid)</dd>
+
+        <dt>Домен</dt>
+        <dd>@InventoryDisplay.Value(computer.Domain)</dd>
+
+        <dt>Тип системы</dt>
+        <dd>@InventoryDisplay.Value(computer.SystemType)</dd>
+
+        <dt>Типы корпуса (SMBIOS)</dt>
+        <dd>
+            @(computer.ChassisTypes is null
+                ? "—"
+                : string.Join(", ", computer.ChassisTypes))
+        </dd>
+
+        <dt>Последний обнаруженный пользователь</dt>
+        <dd>@InventoryDisplay.Value(computer.CurrentUser)</dd>
+
+        <dt>Время обнаружения пользователя</dt>
+        <dd>@InventoryDisplay.Value(computer.CurrentUserObservedAt)</dd>
+
+        <dt>Последний сбор</dt>
+        <dd>@InventoryDisplay.Value(computer.LastScanAt)</dd>
+
+        <dt>Результат сбора</dt>
+        <dd class="@StatusDisplay.ScanClass(computer.LastScanStatus)">
+            @StatusDisplay.ScanText(computer.LastScanStatus)
+        </dd>
+
+        <dt>Последний полностью успешный сбор</dt>
+        <dd>@InventoryDisplay.Value(computer.LastSuccessfulScanAt)</dd>
+
+    </dl>
+</div>
+
+<div class="alert alert-secondary">
+    Отображаются последние сохранённые характеристики.
+    При ошибках сбора ранее полученные данные сохраняются.
+</div>
+
+<partial name="Partials/_Directory"
+         model="computer" />
+
+<partial name="Partials/_Hardware"
+         model="computer" />
+
+<partial name="Partials/_OperatingSystem"
+         model="computer.OperatingSystem" />
+
+<partial name="Partials/_Network"
+         model="computer.NetworkAdapters" />
+
+<partial name="Partials/_Applications"
+         model="computer.InstalledApplications" />
+
+<partial name="Partials/_CollectionStatus"
+         model="Model" />

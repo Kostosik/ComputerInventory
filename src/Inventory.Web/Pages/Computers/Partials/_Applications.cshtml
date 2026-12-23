@@ -1,0 +1,82 @@
+﻿@model ICollection<Inventory.Core.Entities.InstalledApplication>
+@using Inventory.Web.Presentation
+
+<details class="inventory-section">
+    <summary>
+        Установленные программы (@Model.Count)
+    </summary>
+
+    <div class="inventory-section-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover inventory-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Версия</th>
+                        <th>Издатель</th>
+                        <th>Дата установки</th>
+                        <th>Размер</th>
+                        <th>Источник</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var app in Model
+                        .OrderBy(x => x.Name)
+                        .ThenBy(x => x.Version))
+                    {
+                        <tr>
+                            <td>
+                                <details>
+                                    <summary>@app.Name</summary>
+
+                                    <div class="small mt-2">
+                                        <div>
+                                            Путь:
+                                            @InventoryDisplay.Value(app.InstallLocation)
+                                        </div>
+
+                                        <div>
+                                            Область:
+                                            @app.InstallScope
+                                        </div>
+
+                                        <div>
+                                            SID:
+                                            @InventoryDisplay.Value(app.UserSid)
+                                        </div>
+
+                                        <div>
+                                            Системный компонент:
+                                            @InventoryDisplay.Value(app.IsSystemComponent)
+                                        </div>
+
+                                        <div>
+                                            Release Type:
+                                            @InventoryDisplay.Value(app.ReleaseType)
+                                        </div>
+                                    </div>
+                                </details>
+                            </td>
+
+                            <td>@InventoryDisplay.Value(app.Version)</td>
+                            <td>@InventoryDisplay.Value(app.Publisher)</td>
+                            <td>@InventoryDisplay.Value(app.InstallDate)</td>
+                            <td>@InventoryDisplay.Bytes(app.EstimatedSizeBytes)</td>
+                            <td>@app.Source</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted mt-3 mb-0">
+                Нет сохранённых записей.
+            </p>
+        }
+
+    </div>
+</details>

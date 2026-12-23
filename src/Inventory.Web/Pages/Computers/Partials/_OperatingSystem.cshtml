@@ -1,0 +1,57 @@
+﻿@model Inventory.Core.Entities.OperatingSystemInfo?
+@using Inventory.Web.Presentation
+
+<details class="inventory-section">
+    <summary>Операционная система</summary>
+
+    <div class="inventory-section-body">
+
+        @if (Model is { } os)
+        {
+            <dl class="inventory-properties">
+                <dt>Название</dt>
+                <dd>@InventoryDisplay.Value(os.Caption)</dd>
+
+                <dt>Версия</dt>
+                <dd>@InventoryDisplay.Value(os.Version)</dd>
+
+                <dt>Редакция</dt>
+                <dd>@InventoryDisplay.Value(os.EditionId)</dd>
+
+                <dt>Display Version</dt>
+                <dd>@InventoryDisplay.Value(os.DisplayVersion)</dd>
+
+                <dt>Номер сборки</dt>
+                <dd>@InventoryDisplay.Value(os.BuildNumber)</dd>
+
+                <dt>UBR</dt>
+                <dd>@InventoryDisplay.Value(os.Ubr)</dd>
+
+                <dt>Архитектура</dt>
+                <dd>@InventoryDisplay.Value(os.Architecture)</dd>
+
+                <dt>SKU</dt>
+                <dd>@InventoryDisplay.Value(os.OperatingSystemSku)</dd>
+
+                <dt>Язык (код)</dt>
+                <dd>@InventoryDisplay.Value(os.Language)</dd>
+
+                <dt>Тип продукта</dt>
+                <dd>@InventoryDisplay.Value(os.ProductType)</dd>
+
+                <dt>Дата установки</dt>
+                <dd>@InventoryDisplay.Value(os.InstallDate)</dd>
+
+                <dt>Последняя загрузка</dt>
+                <dd>@InventoryDisplay.Value(os.LastBootUpTime)</dd>
+            </dl>
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+                Нет сохранённых данных.
+            </p>
+        }
+
+    </div>
+</details>

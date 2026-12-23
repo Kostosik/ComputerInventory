@@ -44,6 +44,16 @@ builder.Services.AddSingleton<DirectoryDiscoveryService>();
 builder.Services.AddSingleton<ScanScopePreparer>();
 builder.Services.AddSingleton<ScanCoordinator>();
 builder.Services.AddSingleton<ScanScheduler>();
+
+builder.Services.Configure<HostOptions>(options =>
+{
+    options.ShutdownTimeout =
+        TimeSpan.FromMinutes(5);
+
+    options.BackgroundServiceExceptionBehavior =
+        BackgroundServiceExceptionBehavior.StopHost;
+});
+
 builder.Services.AddHostedService<Worker>();
 
 var host = builder.Build();

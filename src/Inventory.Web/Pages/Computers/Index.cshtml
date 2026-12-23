@@ -1,0 +1,228 @@
+﻿@page
+@model Inventory.Web.Pages.Computers.IndexModel
+
+@using Inventory.Core.Enums
+@using Inventory.Web.Presentation
+
+@{
+    ViewData["Title"] = "Компьютеры";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Компьютеры</h1>
+
+    <span class="text-muted">
+        Найдено: @Model.TotalCount
+    </span>
+</div>
+
+<div class="content-panel mb-3">
+    <form method="get"
+          class="row g-3 align-items-end">
+
+        <div class="col-lg-4">
+            <label asp-for="Search" class="form-label">
+                Поиск
+            </label>
+
+            <input asp-for="Search"
+                   class="form-control"
+                   maxlength="200"
+                   placeholder="Имя, модель, пользователь..." />
+        </div>
+
+        <div class="col-lg-2">
+            <label asp-for="DirectoryFilter"
+                   class="form-label">
+                Статус AD
+            </label>
+
+            <select asp-for="DirectoryFilter"
+                    class="form-select">
+
+                <option value="">Все</option>
+
+                @foreach (var status in
+                    Enum.GetValues<DirectoryStatus>())
+                {
+                    <option value="@status">
+                        @StatusDisplay.DirectoryText(status)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-lg-2">
+            <label asp-for="ScanFilter"
+                   class="form-label">
+                Результат сбора
+            </label>
+
+            <select asp-for="ScanFilter"
+                    class="form-select">
+
+                <option value="">Все</option>
+                <option value="never">Не выполнялся</option>
+                <option value="Success">Успешно</option>
+                <option value="Partial">Частично</option>
+                <option value="Unreachable">Недоступен</option>
+                <option value="Failed">Ошибка</option>
+                <option value="Cancelled">Отменён</option>
+
+            </select>
+        </div>
+
+        <div class="col-lg-2">
+            <label asp-for="Sort" class="form-label">
+                Сортировка
+            </label>
+
+            <select asp-for="Sort" class="form-select">
+                <option value="hostname">Имя А–Я</option>
+                <option value="hostname_desc">Имя Я–А</option>
+                <option value="model">Модель</option>
+                <option value="last_scan">Последний сбор</option>
+            </select>
+        </div>
+
+        <div class="col-lg-2">
+            <div class="d-flex gap-2">
+                <button type="submit"
+                        class="btn btn-primary">
+                    Найти
+                </button>
+
+                <a asp-page="./Index"
+                   class="btn btn-outline-secondary">
+                    Сбросить
+                </a>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<div class="content-panel">
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="text-center text-muted py-5">
+            Компьютеры не найдены.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover inventory-table">
+                <thead>
+                    <tr>
+                        <th>Компьютер</th>
+                        <th>Производитель / модель</th>
+                        <th>Серийный номер</th>
+                        <th>Пользователь</th>
+                        <th>Статус AD</th>
+                        <th>Последний сбор (UTC)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-page="./Details"
+                                   asp-route-id="@item.Id"
+                                   class="fw-semibold">
+                                    @item.Hostname
+                                </a>
+
+                                <div class="small text-muted">
+                                    @item.Fqdn
+                                </div>
+                            </td>
+
+                            <td>
+                                <div>@(item.Model ?? "—")</div>
+
+                                <div class="small text-muted">
+                                    @item.Manufacturer
+                                </div>
+                            </td>
+
+                            <td>
+                                @(item.SerialNumber ?? "—")
+                            </td>
+
+                            <td>
+                                @(item.CurrentUser ?? "—")
+                            </td>
+
+                            <td>
+                                <span class="@StatusDisplay.DirectoryClass(item.DirectoryStatus)">
+                                    @StatusDisplay.DirectoryText(item.DirectoryStatus)
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="@StatusDisplay.ScanClass(item.LastScanStatus)">
+                                    @StatusDisplay.ScanText(item.LastScanStatus)
+                                </div>
+
+                                <div class="small text-muted">
+                                    @(item.LastScanAt?
+                                        .ToUniversalTime()
+                                        .ToString("dd.MM.yyyy HH:mm")
+                                        ?? "—")
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.TotalCount > 0)
+    {
+        <div class="d-flex align-items-center
+                    justify-content-between flex-wrap
+                    gap-3 mt-3">
+
+            <span class="text-muted">
+                @Model.FirstItem–@Model.LastItem
+                из @Model.TotalCount
+            </span>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Страницы компьютеров">
+                    <ul class="pagination pagination-sm mb-0">
+
+                        @for (var number = 1;
+                              number <= Model.TotalPages;
+                              number++)
+                        {
+                            var isActive =
+                                number == Model.PageNumber;
+
+                            <li class="page-item @(isActive ? "active" : "")">
+
+                                <a class="page-link"
+                                   asp-page="./Index"
+                                   asp-route-Search="@Model.Search"
+                                   asp-route-DirectoryFilter="@Model.DirectoryFilter"
+                                   asp-route-ScanFilter="@Model.ScanFilter"
+                                   asp-route-Sort="@Model.Sort"
+                                   asp-route-PageNumber="@number">
+                                    @number
+                                </a>
+
+                            </li>
+                        }
+
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+</div>

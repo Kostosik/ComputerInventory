@@ -1,0 +1,96 @@
+﻿@model ICollection<Inventory.Core.Entities.NetworkAdapter>
+@using Inventory.Web.Presentation
+
+<details class="inventory-section">
+    <summary>
+        Сетевые адаптеры (@Model.Count)
+    </summary>
+
+    <div class="inventory-section-body">
+
+        @foreach (var adapter in Model.OrderBy(x => x.Name))
+        {
+            <h3 class="component-title">
+                @InventoryDisplay.Value(adapter.Name)
+            </h3>
+
+            <dl class="inventory-properties">
+                <dt>Производитель</dt>
+                <dd>@InventoryDisplay.Value(adapter.Manufacturer)</dd>
+
+                <dt>GUID</dt>
+                <dd>@InventoryDisplay.Value(adapter.Guid)</dd>
+
+                <dt>PNP Device ID</dt>
+                <dd>@InventoryDisplay.Value(adapter.PnpDeviceId)</dd>
+
+                <dt>MAC-адрес</dt>
+                <dd>@InventoryDisplay.Value(adapter.MacAddress)</dd>
+
+                <dt>Тип адаптера (код)</dt>
+                <dd>@InventoryDisplay.Value(adapter.AdapterType)</dd>
+
+                <dt>Физический адаптер</dt>
+                <dd>@InventoryDisplay.Value(adapter.PhysicalAdapter)</dd>
+
+                <dt>Скорость подключения</dt>
+                <dd>@InventoryDisplay.LinkSpeed(adapter.Speed)</dd>
+
+                <dt>Статус подключения (код)</dt>
+                <dd>@InventoryDisplay.Value(adapter.ConnectionStatus)</dd>
+
+                <dt>DHCP</dt>
+                <dd>@InventoryDisplay.Value(adapter.DhcpEnabled)</dd>
+
+                <dt>IP-адреса</dt>
+                <dd>
+                    @if (adapter.Addresses is null)
+                    {
+                        <span>—</span>
+                    }
+                    else if (adapter.Addresses.Length == 0)
+                    {
+                        <span>Нет</span>
+                    }
+                    else
+                    {
+                        @foreach (var address in adapter.Addresses)
+                        {
+                            <div>
+                                @address.Address@(address.PrefixLength.HasValue
+                                    ? $"/{address.PrefixLength}"
+                                    : "")
+                            </div>
+                        }
+                    }
+                </dd>
+
+                <dt>Шлюзы</dt>
+                <dd>
+                    @(adapter.Gateways is null
+                        ? "—"
+                        : adapter.Gateways.Length == 0
+                            ? "Нет"
+                            : string.Join(", ", adapter.Gateways))
+                </dd>
+
+                <dt>DNS-серверы</dt>
+                <dd>
+                    @(adapter.DnsServers is null
+                        ? "—"
+                        : adapter.DnsServers.Length == 0
+                            ? "Нет"
+                            : string.Join(", ", adapter.DnsServers))
+                </dd>
+            </dl>
+        }
+
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted mb-0">
+                Нет сохранённых данных.
+            </p>
+        }
+
+    </div>
+</details>

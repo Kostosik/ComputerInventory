@@ -1,0 +1,54 @@
+﻿@model Inventory.Core.Entities.Computer
+@using Inventory.Web.Presentation
+
+<details class="inventory-section">
+    <summary>Active Directory</summary>
+
+    <div class="inventory-section-body">
+        <dl class="inventory-properties">
+
+            <dt>Object GUID</dt>
+            <dd>@Model.AdObjectGuid</dd>
+
+            <dt>Первое обнаружение</dt>
+            <dd>@InventoryDisplay.Value(Model.FirstDiscoveredAt)</dd>
+
+            <dt>Последнее обнаружение</dt>
+            <dd>@InventoryDisplay.Value(Model.LastDiscoveredAt)</dd>
+
+            @if (Model.DirectoryInfo is { } info)
+            {
+                <dt>Distinguished Name</dt>
+                <dd>@info.DistinguishedName</dd>
+
+                <dt>SAM Account Name</dt>
+                <dd>@InventoryDisplay.Value(info.SamAccountName)</dd>
+
+                <dt>Описание</dt>
+                <dd>@InventoryDisplay.Value(info.Description)</dd>
+
+                <dt>User Account Control</dt>
+                <dd>@InventoryDisplay.Value(info.UserAccountControl)</dd>
+
+                <dt>ОС по данным AD</dt>
+                <dd>@InventoryDisplay.Value(info.OperatingSystem)</dd>
+
+                <dt>Версия ОС по данным AD</dt>
+                <dd>@InventoryDisplay.Value(info.OperatingSystemVersion)</dd>
+
+                <dt>Создание объекта</dt>
+                <dd>@InventoryDisplay.Value(info.CreatedAt)</dd>
+
+                <dt>Изменение объекта</dt>
+                <dd>@InventoryDisplay.Value(info.ChangedAt)</dd>
+
+                <dt>Последний вход (приблизительно)</dt>
+                <dd>@InventoryDisplay.Value(info.LastLogonTimestamp)</dd>
+
+                <dt>Область обнаружения</dt>
+                <dd>@InventoryDisplay.Value(info.LastDiscoverySearchBaseDn)</dd>
+            }
+
+        </dl>
+    </div>
+</details>

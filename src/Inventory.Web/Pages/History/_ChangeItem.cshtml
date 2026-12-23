@@ -1,0 +1,98 @@
+﻿@model Inventory.Web.Models.InventoryChangeListItem
+
+@using Inventory.Web.Presentation
+
+<article class="content-panel mb-2">
+
+    <div class="d-flex align-items-center
+                justify-content-between gap-2">
+
+        <a asp-page="/Computers/Details"
+           asp-route-id="@Model.ComputerId"
+           class="fw-semibold">
+            @Model.Hostname
+        </a>
+
+        <span class="@ChangeDisplay.TypeClass(Model.ChangeType)">
+            @ChangeDisplay.TypeText(Model.ChangeType)
+        </span>
+
+    </div>
+
+    <div class="small text-muted mt-1 mb-2">
+
+        @InventoryDisplay.Value(Model.DetectedAt)
+
+        ·
+
+        @InventoryDisplay.CategoryName(Model.Category)
+
+    </div>
+
+    <details class="change-details">
+
+        <summary class="fw-semibold">
+
+            @(Model.ComponentName
+                ?? Model.ComponentKey
+                ?? InventoryDisplay.CategoryName(Model.Category))
+
+        </summary>
+
+        <div class="mt-3">
+
+            <div class="table-responsive">
+
+                <table class="table inventory-table change-table">
+
+                    <thead>
+                        <tr>
+                            <th>Характеристика</th>
+                            <th>Было</th>
+                            <th>Стало</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var field in
+                            ChangeDisplay.GetFields(
+                                Model.OldValues,
+                                Model.NewValues))
+                        {
+                            <tr>
+                                <td>@field.Name</td>
+
+                                <td class="change-old">
+                                    @field.OldValue
+                                </td>
+
+                                <td class="change-new">
+                                    @field.NewValue
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <dl class="inventory-properties small mt-3">
+
+                <dt>Ключ компонента</dt>
+                <dd>
+                    @InventoryDisplay.Value(Model.ComponentKey)
+                </dd>
+
+                <dt>Идентификатор задания</dt>
+                <dd>@Model.ScanRunId</dd>
+
+            </dl>
+
+        </div>
+
+    </details>
+
+</article>

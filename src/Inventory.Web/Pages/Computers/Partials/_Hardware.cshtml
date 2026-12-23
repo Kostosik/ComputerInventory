@@ -1,0 +1,361 @@
+﻿@model Inventory.Core.Entities.Computer
+@using Inventory.Web.Presentation
+
+<details class="inventory-section">
+    <summary>
+        Процессоры (@Model.Processors.Count)
+    </summary>
+
+    <div class="inventory-section-body">
+        @foreach (var cpu in Model.Processors
+            .OrderBy(x => x.DeviceId))
+        {
+            <h3 class="component-title">
+                @InventoryDisplay.Value(cpu.Name)
+            </h3>
+
+            <dl class="inventory-properties">
+                <dt>Производитель</dt>
+                <dd>@InventoryDisplay.Value(cpu.Manufacturer)</dd>
+
+                <dt>Device ID</dt>
+                <dd>@InventoryDisplay.Value(cpu.DeviceId)</dd>
+
+                <dt>Processor ID</dt>
+                <dd>@InventoryDisplay.Value(cpu.ProcessorId)</dd>
+
+                <dt>Сокет</dt>
+                <dd>@InventoryDisplay.Value(cpu.SocketDesignation)</dd>
+
+                <dt>Ядра</dt>
+                <dd>@InventoryDisplay.Value(cpu.NumberOfCores)</dd>
+
+                <dt>Логические процессоры</dt>
+                <dd>@InventoryDisplay.Value(cpu.NumberOfLogicalProcessors)</dd>
+
+                <dt>Максимальная частота</dt>
+                <dd>@InventoryDisplay.Frequency(cpu.MaxClockSpeed)</dd>
+
+                <dt>Разрядность</dt>
+                <dd>@InventoryDisplay.Value(cpu.DataWidth)</dd>
+
+                <dt>Архитектура (WMI)</dt>
+                <dd>@InventoryDisplay.Value(cpu.Architecture)</dd>
+
+                <dt>Кеш L2</dt>
+                <dd>@InventoryDisplay.Bytes(cpu.L2CacheSize)</dd>
+
+                <dt>Кеш L3</dt>
+                <dd>@InventoryDisplay.Bytes(cpu.L3CacheSize)</dd>
+            </dl>
+        }
+
+        @if (Model.Processors.Count == 0)
+        {
+            <p class="text-muted mb-0">Нет сохранённых данных.</p>
+        }
+    </div>
+</details>
+
+                <details class="inventory-section">
+    <summary>
+        Оперативная память (@Model.MemoryModules.Count)
+    </summary>
+
+    <div class="inventory-section-body">
+
+        @{
+            var knownModules = Model.MemoryModules
+                .Where(x => x.CapacityBytes.HasValue)
+                .ToArray();
+
+            long? knownCapacity = knownModules.Length == 0
+                ? null
+                : knownModules.Sum(x => x.CapacityBytes!.Value);
+        }
+
+        <p>
+            Известный объём:
+            <strong>
+                @InventoryDisplay.Bytes(knownCapacity)
+            </strong>
+        </p>
+
+        <div class="table-responsive">
+            <table class="table inventory-table">
+                <thead>
+                    <tr>
+                        <th>Слот / банк</th>
+                        <th>Производитель</th>
+                        <th>Part Number</th>
+                        <th>Серийный номер</th>
+                        <th>Объём</th>
+                        <th>Speed (WMI)</th>
+                        <th>Configured Speed (WMI)</th>
+                        <th>Тип</th>
+                        <th>Форм-фактор</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var ram in Model.MemoryModules
+                        .OrderBy(x => x.DeviceLocator))
+                    {
+                        <tr>
+                            <td>
+                                @InventoryDisplay.Value(ram.DeviceLocator)
+                                <div class="small text-muted">
+                                    @ram.BankLabel
+                                </div>
+                            </td>
+                            <td>@InventoryDisplay.Value(ram.Manufacturer)</td>
+                            <td>@InventoryDisplay.Value(ram.PartNumber)</td>
+                            <td>@InventoryDisplay.Value(ram.SerialNumber)</td>
+                            <td>@InventoryDisplay.Bytes(ram.CapacityBytes)</td>
+                            <td>@InventoryDisplay.Value(ram.Speed)</td>
+                            <td>@InventoryDisplay.Value(ram.ConfiguredSpeed)</td>
+                            <td>@InventoryDisplay.Value(ram.MemoryType)</td>
+                            <td>@InventoryDisplay.Value(ram.FormFactor)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.MemoryModules.Count == 0)
+        {
+            <p class="text-muted mt-3 mb-0">
+                Нет сохранённых данных.
+            </p>
+        }
+    </div>
+</details>
+
+                            <details class="inventory-section">
+    <summary>Материнская плата и BIOS</summary>
+
+    <div class="inventory-section-body">
+
+        <h3 class="component-title">Материнская плата</h3>
+
+        @if (Model.Motherboard is { } board)
+        {
+            <dl class="inventory-properties">
+                <dt>Производитель</dt>
+                <dd>@InventoryDisplay.Value(board.Manufacturer)</dd>
+
+                <dt>Модель</dt>
+                <dd>@InventoryDisplay.Value(board.Product)</dd>
+
+                <dt>Серийный номер</dt>
+                <dd>@InventoryDisplay.Value(board.SerialNumber)</dd>
+
+                <dt>Версия</dt>
+                <dd>@InventoryDisplay.Value(board.Version)</dd>
+            </dl>
+        }
+        else
+        {
+            <p class="text-muted">Нет сохранённых данных.</p>
+        }
+
+        <h3 class="component-title">BIOS</h3>
+
+        @if (Model.BiosInfo is { } bios)
+        {
+            <dl class="inventory-properties">
+                <dt>Производитель</dt>
+                <dd>@InventoryDisplay.Value(bios.Manufacturer)</dd>
+
+                <dt>Версия</dt>
+                <dd>@InventoryDisplay.Value(bios.SmbiosBiosVersion)</dd>
+
+                <dt>Дата выпуска</dt>
+                <dd>@InventoryDisplay.Value(bios.ReleaseDate)</dd>
+
+                <dt>Серийный номер</dt>
+                <dd>@InventoryDisplay.Value(bios.SerialNumber)</dd>
+
+                <dt>SMBIOS Major</dt>
+                <dd>@InventoryDisplay.Value(bios.SmbiosMajorVersion)</dd>
+
+                <dt>SMBIOS Minor</dt>
+                <dd>@InventoryDisplay.Value(bios.SmbiosMinorVersion)</dd>
+
+                <dt>Тип прошивки</dt>
+                <dd>@InventoryDisplay.Value(bios.FirmwareType)</dd>
+            </dl>
+        }
+        else
+        {
+            <p class="text-muted">Нет сохранённых данных.</p>
+        }
+
+    </div>
+</details>
+
+                <details class="inventory-section">
+    <summary>Диски</summary>
+
+    <div class="inventory-section-body">
+
+        <h3 class="component-title">
+            Физические диски (@Model.PhysicalDisks.Count)
+        </h3>
+
+        @foreach (var disk in Model.PhysicalDisks
+            .OrderBy(x => x.FriendlyName))
+        {
+            <dl class="inventory-properties">
+                <dt>Имя</dt>
+                <dd>@InventoryDisplay.Value(disk.FriendlyName)</dd>
+
+                <dt>Производитель</dt>
+                <dd>@InventoryDisplay.Value(disk.Manufacturer)</dd>
+
+                <dt>Модель</dt>
+                <dd>@InventoryDisplay.Value(disk.Model)</dd>
+
+                <dt>Серийный номер</dt>
+                <dd>@InventoryDisplay.Value(disk.SerialNumber)</dd>
+
+                <dt>Unique ID</dt>
+                <dd>@InventoryDisplay.Value(disk.UniqueId)</dd>
+
+                <dt>Объём</dt>
+                <dd>@InventoryDisplay.Bytes(disk.SizeBytes)</dd>
+
+                <dt>Тип носителя (код)</dt>
+                <dd>@InventoryDisplay.Value(disk.MediaType)</dd>
+
+                <dt>Интерфейс (код)</dt>
+                <dd>@InventoryDisplay.Value(disk.BusType)</dd>
+
+                <dt>Прошивка</dt>
+                <dd>@InventoryDisplay.Value(disk.FirmwareVersion)</dd>
+            </dl>
+        }
+
+        <h3 class="component-title">
+            Логические диски (@Model.LogicalDisks.Count)
+        </h3>
+
+        <div class="table-responsive">
+            <table class="table inventory-table">
+                <thead>
+                    <tr>
+                        <th>Диск</th>
+                        <th>Метка</th>
+                        <th>Серийный номер</th>
+                        <th>Файловая система</th>
+                        <th>Объём</th>
+                        <th>Свободно</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var disk in Model.LogicalDisks
+                        .OrderBy(x => x.DeviceId))
+                    {
+                        <tr>
+                            <td>@InventoryDisplay.Value(disk.DeviceId)</td>
+                            <td>@InventoryDisplay.Value(disk.VolumeName)</td>
+                            <td>@InventoryDisplay.Value(disk.VolumeSerialNumber)</td>
+                            <td>@InventoryDisplay.Value(disk.FileSystem)</td>
+                            <td>@InventoryDisplay.Bytes(disk.SizeBytes)</td>
+                            <td>@InventoryDisplay.Bytes(disk.FreeSpaceBytes)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</details>
+
+                            <details class="inventory-section">
+    <summary>Видеоадаптеры и мониторы</summary>
+
+    <div class="inventory-section-body">
+
+        <h3 class="component-title">
+            Видеоадаптеры (@Model.VideoAdapters.Count)
+        </h3>
+
+        @foreach (var gpu in Model.VideoAdapters
+            .OrderBy(x => x.Name))
+        {
+            <dl class="inventory-properties">
+                <dt>Имя</dt>
+                <dd>@InventoryDisplay.Value(gpu.Name)</dd>
+
+                <dt>Производитель</dt>
+                <dd>@InventoryDisplay.Value(gpu.AdapterCompatibility)</dd>
+
+                <dt>Видеопроцессор</dt>
+                <dd>@InventoryDisplay.Value(gpu.VideoProcessor)</dd>
+
+                <dt>PNP Device ID</dt>
+                <dd>@InventoryDisplay.Value(gpu.PnpDeviceId)</dd>
+
+                <dt>Версия драйвера</dt>
+                <dd>@InventoryDisplay.Value(gpu.DriverVersion)</dd>
+
+                <dt>Дата драйвера</dt>
+                <dd>@InventoryDisplay.Value(gpu.DriverDate)</dd>
+
+                <dt>Видеопамять</dt>
+                <dd>@InventoryDisplay.Bytes(gpu.AdapterRamBytes)</dd>
+            </dl>
+        }
+
+        <h3 class="component-title">
+            Мониторы (@Model.Monitors.Count)
+        </h3>
+
+        @foreach (var monitor in Model.Monitors
+            .OrderBy(x => x.FriendlyName))
+        {
+            <dl class="inventory-properties">
+                <dt>Производитель</dt>
+                <dd>@InventoryDisplay.Value(monitor.Manufacturer)</dd>
+
+                <dt>Модель</dt>
+                <dd>@InventoryDisplay.Value(monitor.FriendlyName)</dd>
+
+                <dt>Код продукта</dt>
+                <dd>@InventoryDisplay.Value(monitor.ProductCode)</dd>
+
+                <dt>Серийный номер</dt>
+                <dd>@InventoryDisplay.Value(monitor.SerialNumber)</dd>
+
+                <dt>Год выпуска</dt>
+                <dd>@InventoryDisplay.Value(monitor.YearOfManufacture)</dd>
+
+                <dt>Неделя выпуска</dt>
+                <dd>@InventoryDisplay.Value(monitor.WeekOfManufacture)</dd>
+
+                <dt>Ширина, см</dt>
+                <dd>@InventoryDisplay.Value(monitor.Width)</dd>
+
+                <dt>Высота, см</dt>
+                <dd>@InventoryDisplay.Value(monitor.Height)</dd>
+
+                <dt>Тип подключения (код)</dt>
+                <dd>@InventoryDisplay.Value(monitor.ConnectionType)</dd>
+
+                <dt>Последнее известное состояние Active</dt>
+                <dd>@InventoryDisplay.Value(monitor.Active)</dd>
+
+                <dt>Instance Name</dt>
+                <dd>@InventoryDisplay.Value(monitor.InstanceName)</dd>
+            </dl>
+        }
+
+        <p class="small text-muted mb-0">
+            Отсутствие монитора при очередном сборе
+            не считается подтверждением его удаления.
+        </p>
+
+    </div>
+</details>
