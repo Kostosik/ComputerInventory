@@ -18,9 +18,19 @@ internal static class LdapProbe
         {
             var discovery = new ActiveDirectoryDiscovery();
 
-            var computers = discovery.Discover(
+            var result = discovery.Discover(
                 args[0],
                 args.Length == 2 ? args[1] : null);
+
+            var computers = result.Computers;
+
+            Console.WriteLine(
+                $"Search base: {result.SearchBaseDn}");
+
+            Console.WriteLine(
+                $"Observed at: {result.ObservedAt:O}");
+
+            Console.WriteLine();
 
             foreach (var computer in computers.OrderBy(x => x.Name))
             {
@@ -29,6 +39,22 @@ internal static class LdapProbe
                     $"{computer.Name} | " +
                     $"{computer.DnsHostName ?? "-"} | " +
                     $"{(computer.IsEnabled ? "Enabled" : "Disabled")}");
+
+                Console.WriteLine(
+                    $"  DN: {computer.DistinguishedName}");
+
+                Console.WriteLine(
+                    $"  Description: {computer.Description ?? "-"}");
+
+                Console.WriteLine(
+                    $"  OS: {computer.OperatingSystem ?? "-"}");
+
+                Console.WriteLine(
+                    $"  OS version: {computer.OperatingSystemVersion ?? "-"}");
+
+                Console.WriteLine(
+                    $"  Last logon: " +
+                    $"{computer.LastLogonTimestamp?.ToString("O") ?? "-"}");
             }
 
             Console.WriteLine();

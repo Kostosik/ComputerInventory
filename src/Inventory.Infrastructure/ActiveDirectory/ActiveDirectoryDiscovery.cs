@@ -1,34 +1,64 @@
 ﻿using System.DirectoryServices.Protocols;
+using System.Globalization;
+using Inventory.Core.Models;
 
 namespace Inventory.Infrastructure.ActiveDirectory;
 
 public sealed class ActiveDirectoryDiscovery
 {
-    private const int AccountDisabled = 0x0002;
     private const int PageSize = 500;
 
-    public IReadOnlyList<DiscoveredComputer> Discover(
+    private static readonly TimeSpan RequestTimeout =
+        TimeSpan.FromSeconds(30);
+
+    public DirectoryDiscoveryResult Discover(
         string domainController,
-        string? searchBase = null)
+        string? searchBase = null,
+        CancellationToken cancellationToken = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(
+            domainController);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
         using var connection = new LdapConnection(
             new LdapDirectoryIdentifier(domainController, 389))
         {
             AuthType = AuthType.Negotiate,
-            Timeout = TimeSpan.FromSeconds(30)
+            Timeout = RequestTimeout
         };
 
         connection.SessionOptions.ProtocolVersion = 3;
+
         connection.SessionOptions.Signing = true;
+
         connection.SessionOptions.Sealing = true;
+
         connection.SessionOptions.ReferralChasing =
             ReferralChasingOptions.None;
 
         connection.Bind();
 
-        searchBase ??= GetDefaultNamingContext(connection);
+        cancellationToken.ThrowIfCancellationRequested();
 
-        return SearchComputers(connection, searchBase);
+        var effectiveSearchBase =
+            string.IsNullOrWhiteSpace(searchBase)
+                ? GetDefaultNamingContext(connection)
+                : searchBase.Trim();
+
+        var computers = SearchComputers(
+            connection,
+            effectiveSearchBase,
+            cancellationToken);
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return new DirectoryDiscoveryResult
+        {
+            SearchBaseDn = effectiveSearchBase,
+            ObservedAt = DateTimeOffset.UtcNow,
+            Computers = computers
+        };
     }
 
     private static string GetDefaultNamingContext(
@@ -40,8 +70,7 @@ public sealed class ActiveDirectoryDiscovery
             SearchScope.Base,
             "defaultNamingContext");
 
-        var response =
-            (SearchResponse)connection.SendRequest(request);
+        var response = ExecuteSearch(connection, request);
 
         if (response.Entries.Count != 1)
         {
@@ -49,19 +78,20 @@ public sealed class ActiveDirectoryDiscovery
                 "Unable to read Active Directory RootDSE.");
         }
 
-        return ReadString(
+        return ReadRequiredString(
             response.Entries[0],
-            "defaultNamingContext")
-            ?? throw new InvalidOperationException(
-                "Default naming context is missing.");
+            "defaultNamingContext");
     }
 
     private static IReadOnlyList<DiscoveredComputer>
         SearchComputers(
             LdapConnection connection,
-            string searchBase)
+            string searchBase,
+            CancellationToken cancellationToken)
     {
         var computers = new List<DiscoveredComputer>();
+
+        var objectGuids = new HashSet<Guid>();
 
         var request = new SearchRequest(
             searchBase,
@@ -70,7 +100,14 @@ public sealed class ActiveDirectoryDiscovery
             "objectGUID",
             "name",
             "dNSHostName",
-            "userAccountControl");
+            "sAMAccountName",
+            "description",
+            "userAccountControl",
+            "operatingSystem",
+            "operatingSystemVersion",
+            "whenCreated",
+            "whenChanged",
+            "lastLogonTimestamp");
 
         var pageControl =
             new PageResultRequestControl(PageSize)
@@ -82,12 +119,26 @@ public sealed class ActiveDirectoryDiscovery
 
         do
         {
-            var response =
-                (SearchResponse)connection.SendRequest(request);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var response = ExecuteSearch(
+                connection,
+                request);
 
             foreach (SearchResultEntry entry in response.Entries)
             {
-                computers.Add(MapComputer(entry));
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var computer = MapComputer(entry);
+
+                if (!objectGuids.Add(computer.ObjectGuid))
+                {
+                    throw new InvalidOperationException(
+                        $"Duplicate objectGUID: " +
+                        $"{computer.ObjectGuid}");
+                }
+
+                computers.Add(computer);
             }
 
             var pageResponse = response.Controls
@@ -100,41 +151,128 @@ public sealed class ActiveDirectoryDiscovery
         }
         while (pageControl.Cookie.Length > 0);
 
-        return computers;
+        return computers.AsReadOnly();
+    }
+
+    private static SearchResponse ExecuteSearch(
+        LdapConnection connection,
+        SearchRequest request)
+    {
+        var response = (SearchResponse)connection.SendRequest(
+            request,
+            RequestTimeout);
+
+        if (response.ResultCode != ResultCode.Success)
+        {
+            throw new InvalidOperationException(
+                $"LDAP search failed: {response.ResultCode}");
+        }
+
+        if (response.References.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "LDAP search returned unresolved referrals.");
+        }
+
+        return response;
     }
 
     private static DiscoveredComputer MapComputer(
         SearchResultEntry entry)
     {
-        var guidAttribute = entry.Attributes["objectGUID"];
+        var distinguishedName = entry.DistinguishedName;
 
-        if (guidAttribute is null ||
-            guidAttribute.Count != 1 ||
-            guidAttribute[0] is not byte[] bytes ||
+        if (string.IsNullOrWhiteSpace(distinguishedName))
+        {
+            throw new InvalidOperationException(
+                "Computer distinguished name is missing.");
+        }
+
+        var accountControl = ReadRequiredString(
+            entry,
+            "userAccountControl");
+
+        if (!int.TryParse(
+                accountControl,
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out var userAccountControl))
+        {
+            throw new InvalidOperationException(
+                $"Invalid userAccountControl: " +
+                $"{distinguishedName}");
+        }
+
+        return new DiscoveredComputer
+        {
+            ObjectGuid = ReadObjectGuid(entry),
+
+            Name = ReadRequiredString(entry, "name"),
+
+            DnsHostName = ReadString(entry, "dNSHostName"),
+
+            DistinguishedName = distinguishedName,
+
+            SamAccountName = ReadString(
+                entry, "sAMAccountName"),
+
+            Description = ReadString(
+                entry, "description"),
+
+            UserAccountControl = userAccountControl,
+
+            OperatingSystem = ReadString(
+                entry, "operatingSystem"),
+
+            OperatingSystemVersion = ReadString(
+                entry, "operatingSystemVersion"),
+
+            CreatedAt = ReadGeneralizedTime(
+                entry, "whenCreated"),
+
+            ChangedAt = ReadGeneralizedTime(
+                entry, "whenChanged"),
+
+            LastLogonTimestamp = ReadFileTime(
+                entry, "lastLogonTimestamp")
+        };
+    }
+
+    private static Guid ReadObjectGuid(
+        SearchResultEntry entry)
+    {
+        var attribute = entry.Attributes["objectGUID"];
+
+        if (attribute is null ||
+            attribute.Count != 1 ||
+            attribute[0] is not byte[] bytes ||
             bytes.Length != 16)
         {
             throw new InvalidOperationException(
-                $"Invalid objectGUID: {entry.DistinguishedName}");
+                $"Invalid objectGUID: " +
+                $"{entry.DistinguishedName}");
         }
 
-        var name = ReadString(entry, "name")
-            ?? throw new InvalidOperationException(
-                $"Missing name: {entry.DistinguishedName}");
+        var guid = new Guid(bytes);
 
-        if (!int.TryParse(
-                ReadString(entry, "userAccountControl"),
-                out var accountControl))
+        if (guid == Guid.Empty)
         {
             throw new InvalidOperationException(
-                $"Invalid userAccountControl: {entry.DistinguishedName}");
+                $"Empty objectGUID: " +
+                $"{entry.DistinguishedName}");
         }
 
-        return new DiscoveredComputer(
-            new Guid(bytes),
-            name,
-            ReadString(entry, "dNSHostName"),
-            entry.DistinguishedName,
-            (accountControl & AccountDisabled) == 0);
+        return guid;
+    }
+
+    private static string ReadRequiredString(
+        SearchResultEntry entry,
+        string attributeName)
+    {
+        return ReadString(entry, attributeName)
+            ?? throw new InvalidOperationException(
+                $"Missing {attributeName}: " +
+                $"{entry.DistinguishedName}");
     }
 
     private static string? ReadString(
@@ -143,8 +281,87 @@ public sealed class ActiveDirectoryDiscovery
     {
         var attribute = entry.Attributes[attributeName];
 
-        return attribute is { Count: > 0 }
-            ? attribute.GetValues(typeof(string))[0] as string
-            : null;
+        if (attribute is null || attribute.Count == 0)
+        {
+            return null;
+        }
+
+        if (attribute.Count != 1)
+        {
+            throw new InvalidOperationException(
+                $"Unexpected multiple values for " +
+                $"{attributeName}: {entry.DistinguishedName}");
+        }
+
+        var value =
+            attribute.GetValues(typeof(string))[0] as string;
+
+        return string.IsNullOrWhiteSpace(value)
+            ? null
+            : value.Trim();
+    }
+
+    private static DateTimeOffset? ReadGeneralizedTime(
+        SearchResultEntry entry,
+        string attributeName)
+    {
+        var value = ReadString(entry, attributeName);
+
+        if (value is null)
+        {
+            return null;
+        }
+
+        string[] formats =
+        [
+            "yyyyMMddHHmmss'Z'",
+            "yyyyMMddHHmmss.FFFFFFF'Z'"
+        ];
+
+        if (!DateTimeOffset.TryParseExact(
+                value,
+                formats,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal |
+                DateTimeStyles.AdjustToUniversal,
+                out var result))
+        {
+            throw new InvalidOperationException(
+                $"Invalid {attributeName}: " +
+                $"{entry.DistinguishedName}");
+        }
+
+        return result;
+    }
+
+    private static DateTimeOffset? ReadFileTime(
+        SearchResultEntry entry,
+        string attributeName)
+    {
+        var value = ReadString(entry, attributeName);
+
+        if (value is null)
+        {
+            return null;
+        }
+
+        if (!long.TryParse(
+                value,
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out var fileTime))
+        {
+            throw new InvalidOperationException(
+                $"Invalid {attributeName}: " +
+                $"{entry.DistinguishedName}");
+        }
+
+        if (fileTime == 0)
+        {
+            return null;
+        }
+
+        return DateTimeOffset.FromFileTime(fileTime)
+            .ToUniversalTime();
     }
 }

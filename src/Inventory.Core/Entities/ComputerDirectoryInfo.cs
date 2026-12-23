@@ -6,6 +6,8 @@ public sealed class ComputerDirectoryInfo
 
     public required string DistinguishedName { get; set; }
 
+    public string? LastDiscoverySearchBaseDn { get; set; }
+
     public string? SamAccountName { get; set; }
 
     public string? Description { get; set; }
@@ -23,4 +25,6 @@ public sealed class ComputerDirectoryInfo
     public DateTimeOffset? LastLogonTimestamp { get; set; }
 
     public Computer Computer { get; set; } = null!;
+
+    
 }
