@@ -146,6 +146,9 @@ namespace Inventory.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("LastDiscoverySearchBaseDn")
+                        .HasColumnType("text");
+
                     b.Property<DateTimeOffset?>("LastLogonTimestamp")
                         .HasColumnType("timestamp with time zone");
 

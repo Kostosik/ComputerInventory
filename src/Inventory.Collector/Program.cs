@@ -43,12 +43,6 @@ host.Run();
 
 return 0;
 
-var host = builder.Build();
-
-host.Run();
-
-return 0;
-
 static int UnknownProbe()
 {
     Console.Error.WriteLine("Unknown probe.");

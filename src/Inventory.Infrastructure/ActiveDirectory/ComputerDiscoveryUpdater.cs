@@ -102,6 +102,14 @@ public sealed class ComputerDiscoveryUpdater(
             }
         }
 
+        var missingCount = detectMissing
+            ? await MarkMissingAsync(
+                context,
+                discovery,
+                discoveredGuids,
+                cancellationToken)
+            : 0;
+
         await context.SaveChangesAsync(cancellationToken);
 
         return new DirectoryUpdateResult
@@ -114,7 +122,9 @@ public sealed class ComputerDiscoveryUpdater(
 
             ActiveCount = activeCount,
 
-            DisabledCount = disabledCount
+            DisabledCount = disabledCount,
+
+            MissingCount = missingCount
         };
     }
 
@@ -174,5 +184,52 @@ public sealed class ComputerDiscoveryUpdater(
 
         directoryInfo.LastLogonTimestamp =
             discovered.LastLogonTimestamp;
+    }
+
+    private static async Task<int> MarkMissingAsync(
+    InventoryDbContext context,
+    DirectoryDiscoveryResult discovery,
+    Guid[] discoveredGuids,
+    CancellationToken cancellationToken)
+    {
+        var candidates = await context.Computers
+            .Include(x => x.DirectoryInfo)
+            .Where(x =>
+                x.DirectoryStatus != DirectoryStatus.Missing &&
+                x.DirectoryInfo != null &&
+                x.DirectoryInfo.LastDiscoverySearchBaseDn != null &&
+                !discoveredGuids.Contains(x.AdObjectGuid))
+            .ToListAsync(cancellationToken);
+
+        var missingCount = 0;
+
+        foreach (var computer in candidates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var previousSearchBase =
+                computer.DirectoryInfo!
+                    .LastDiscoverySearchBaseDn;
+
+            if (!string.Equals(
+                    previousSearchBase,
+                    discovery.SearchBaseDn,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (computer.LastDiscoveredAt > discovery.ObservedAt)
+            {
+                continue;
+            }
+
+            computer.DirectoryStatus =
+                DirectoryStatus.Missing;
+
+            missingCount++;
+        }
+
+        return missingCount;
     }
 }
