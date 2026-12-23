@@ -65,9 +65,13 @@
 
 </div>
 </div>
+<partial name="Partials/_Summary"
+         model="computer" />
+<details class="inventory-section">
+    <summary>Общие сведения</summary>
 
-<div class="content-panel mb-3">
-    <dl class="inventory-properties">
+    <div class="inventory-section-body">
+        <dl class="inventory-properties">
 
         <dt>Производитель</dt>
         <dd>@InventoryDisplay.Value(computer.Manufacturer)</dd>
@@ -111,8 +115,9 @@
         <dt>Последний полностью успешный сбор</dt>
         <dd>@InventoryDisplay.Value(computer.LastSuccessfulScanAt)</dd>
 
-    </dl>
-</div>
+        </dl>
+    </div>
+</details>
 
 <div class="alert alert-secondary">
     Отображаются последние сохранённые характеристики.

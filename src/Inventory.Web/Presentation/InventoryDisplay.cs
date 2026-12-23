@@ -117,4 +117,25 @@ public static class InventoryDisplay
             _ => category.ToString()
         };
     }
+
+    public static string DiskMediaType(int? mediaType)
+    {
+        return mediaType switch
+        {
+            3 => "HDD",
+            4 => "SSD",
+            5 => "SCM",
+            _ => "Тип неизвестен"
+        };
+    }
+
+    public static string JoinValues(params string?[] values)
+    {
+        var result = string.Join(" ",
+            values.Where(x => !string.IsNullOrWhiteSpace(x)));
+
+        return string.IsNullOrWhiteSpace(result)
+            ? "—"
+            : result;
+    }
 }

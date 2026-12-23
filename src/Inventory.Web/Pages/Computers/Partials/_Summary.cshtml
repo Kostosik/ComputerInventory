@@ -1,0 +1,183 @@
+﻿@model Inventory.Core.Entities.Computer
+
+@using Inventory.Web.Presentation
+
+@{
+    var memoryModules = Model.MemoryModules;
+
+    long? totalMemory =
+        memoryModules.Count > 0 &&
+        memoryModules.All(x => x.CapacityBytes.HasValue)
+            ? memoryModules.Sum(x => x.CapacityBytes)
+            : null;
+
+    var memoryGroups = memoryModules
+        .GroupBy(x => new
+        {
+            x.CapacityBytes,
+            Speed = x.ConfiguredSpeed ?? x.Speed
+        })
+        .ToArray();
+}
+
+<div class="content-panel mb-3">
+
+    <div class="computer-summary">
+
+        <div class="computer-summary-item">
+            <div class="computer-summary-label">
+                Материнская плата
+            </div>
+
+            <div class="computer-summary-value">
+                @InventoryDisplay.JoinValues(
+                    Model.Motherboard?.Manufacturer,
+                    Model.Motherboard?.Product)
+            </div>
+        </div>
+
+        <div class="computer-summary-item">
+            <div class="computer-summary-label">
+                Процессор
+            </div>
+
+            @if (Model.Processors.Count == 0)
+            {
+                <div>—</div>
+            }
+
+            @foreach (var processor in Model.Processors)
+            {
+                <div class="computer-summary-value">
+                    @InventoryDisplay.Value(processor.Name)
+                </div>
+
+                <div class="computer-summary-description">
+                    @InventoryDisplay.Value(processor.NumberOfCores) ядер /
+                    @InventoryDisplay.Value(processor.NumberOfLogicalProcessors) потоков
+                </div>
+            }
+        </div>
+
+        <div class="computer-summary-item">
+            <div class="computer-summary-label">
+                Оперативная память
+            </div>
+
+            <div class="computer-summary-value">
+                @InventoryDisplay.Bytes(totalMemory)
+            </div>
+
+            @foreach (var group in memoryGroups)
+            {
+                <div class="computer-summary-description">
+                    @group.Count() ×
+                    @InventoryDisplay.Bytes(group.Key.CapacityBytes)
+
+                    @if (group.Key.Speed.HasValue)
+                    {
+                        <span>
+                            · @InventoryDisplay.Frequency(group.Key.Speed)
+                        </span>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="computer-summary-item">
+            <div class="computer-summary-label">
+                Диски
+            </div>
+
+            @if (Model.PhysicalDisks.Count == 0)
+            {
+                <div>—</div>
+            }
+
+            @foreach (var disk in Model.PhysicalDisks)
+            {
+                <div class="computer-summary-value">
+                    @InventoryDisplay.Value(
+                        disk.FriendlyName ?? disk.Model)
+                </div>
+
+                <div class="computer-summary-description">
+                    @InventoryDisplay.Bytes(disk.SizeBytes)
+                    · @InventoryDisplay.DiskMediaType(disk.MediaType)
+                </div>
+            }
+        </div>
+
+        <div class="computer-summary-item">
+            <div class="computer-summary-label">
+                GPU
+            </div>
+
+            @if (Model.VideoAdapters.Count == 0)
+            {
+                <div>—</div>
+            }
+
+            @foreach (var adapter in Model.VideoAdapters)
+            {
+                <div class="computer-summary-value">
+                    @InventoryDisplay.Value(adapter.Name)
+                </div>
+            }
+        </div>
+
+        <div class="computer-summary-item">
+            <div class="computer-summary-label">
+                Мониторы
+            </div>
+
+            @if (Model.Monitors.Count == 0)
+            {
+                <div>—</div>
+            }
+
+            @foreach (var monitor in Model.Monitors)
+            {
+                <div class="computer-summary-value">
+                    @InventoryDisplay.JoinValues(
+                        monitor.Manufacturer,
+                        monitor.FriendlyName ?? monitor.ProductCode)
+                </div>
+            }
+        </div>
+
+        <div class="computer-summary-item">
+            <div class="computer-summary-label">
+                BIOS
+            </div>
+
+            <div class="computer-summary-value">
+                @InventoryDisplay.JoinValues(
+                    Model.BiosInfo?.Manufacturer,
+                    Model.BiosInfo?.SmbiosBiosVersion)
+            </div>
+
+            <div class="computer-summary-description">
+                @InventoryDisplay.Value(Model.BiosInfo?.ReleaseDate)
+            </div>
+        </div>
+
+    </div>
+
+    <div class="computer-summary-footer">
+
+        <div class="computer-summary-label">
+            Последний сбор
+        </div>
+
+        <div class="computer-summary-value">
+            @InventoryDisplay.Value(Model.LastScanAt)
+        </div>
+
+        <span class="@StatusDisplay.ScanClass(Model.LastScanStatus)">
+            @StatusDisplay.ScanText(Model.LastScanStatus)
+        </span>
+
+    </div>
+
+</div>
