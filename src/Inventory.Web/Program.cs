@@ -1,6 +1,14 @@
+using Inventory.Infrastructure.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+var connectionString = builder.Configuration
+    .GetConnectionString("Inventory")
+    ?? throw new InvalidOperationException(
+        "Connection string 'Inventory' is not configured.");
+
+builder.Services.AddInventoryPersistence(connectionString);
+
 builder.Services.AddRazorPages();
 
 var app = builder.Build();

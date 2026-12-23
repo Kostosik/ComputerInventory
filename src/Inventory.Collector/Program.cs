@@ -1,5 +1,6 @@
 using Inventory.Collector;
 using Inventory.Collector.Probes;
+using Inventory.Infrastructure.Persistence;
 
 if (args.Length > 0 && args[0] == "--probe")
 {
@@ -23,7 +24,20 @@ if (args.Length > 0 && args[0] == "--probe")
 
 var builder = Host.CreateApplicationBuilder(args);
 
+var connectionString = builder.Configuration
+    .GetConnectionString("Inventory")
+    ?? throw new InvalidOperationException(
+        "Connection string 'Inventory' is not configured.");
+
+builder.Services.AddInventoryPersistence(connectionString);
+
 builder.Services.AddHostedService<Worker>();
+
+var host = builder.Build();
+
+host.Run();
+
+return 0;
 
 var host = builder.Build();
 

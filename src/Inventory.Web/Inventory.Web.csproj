@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
     <ProjectReference Include="..\Inventory.Core\Inventory.Core.csproj" />
@@ -7,6 +7,7 @@
 
   <PropertyGroup>
 	  <TargetFramework>net10.0-windows</TargetFramework>
+    <UserSecretsId>33c3b2dc-c73d-4c30-a618-4e387dda4e0a</UserSecretsId>
   </PropertyGroup>
 
 </Project>

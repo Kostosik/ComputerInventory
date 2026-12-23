@@ -43,4 +43,30 @@ public sealed class Computer
     public required DirectoryStatus DirectoryStatus { get; set; }
 
     public ComputerDirectoryInfo? DirectoryInfo { get; set; }
+
+    public Motherboard? Motherboard { get; set; }
+
+    public BiosInfo? BiosInfo { get; set; }
+
+    public OperatingSystemInfo? OperatingSystem { get; set; }
+
+    public ICollection<Processor> Processors { get; } = [];
+
+    public ICollection<MemoryModule> MemoryModules { get; } = [];
+
+    public ICollection<PhysicalDisk> PhysicalDisks { get; } = [];
+
+    public ICollection<LogicalDisk> LogicalDisks { get; } = [];
+
+    public ICollection<VideoAdapter> VideoAdapters { get; } = [];
+
+    public ICollection<Monitor> Monitors { get; } = [];
+
+    public ICollection<NetworkAdapter> NetworkAdapters { get; } = [];
+
+    public ICollection<InstalledApplication> InstalledApplications { get; } = [];
+
+    public ICollection<ScanResult> ScanResults { get; } = [];
+
+    public ICollection<InventoryChange> InventoryChanges { get; } = [];
 }
