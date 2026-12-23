@@ -24,7 +24,7 @@ public sealed class IndexModel(
     public string? ScanFilter { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public string Sort { get; set; } = "hostname";
+    public string? Sort { get; set; } = "hostname";
 
     [BindProperty(SupportsGet = true)]
     public int PageNumber { get; set; } = 1;
@@ -54,14 +54,23 @@ public sealed class IndexModel(
         {
             return BadRequest();
         }
-
+        Sort = string.IsNullOrWhiteSpace(Sort)
+            ? "hostname"
+            : Sort;
         Search = Search?.Trim();
 
         if (Search?.Length > 200)
         {
             return BadRequest();
         }
-
+        if (ScanFilter is not (
+    null or "" or "never" or
+    "Success" or "Partial" or
+    "Unreachable" or "Failed" or
+    "Cancelled"))
+        {
+            return BadRequest();
+        }
         await using var context =
             await contextFactory.CreateDbContextAsync(
                 cancellationToken);

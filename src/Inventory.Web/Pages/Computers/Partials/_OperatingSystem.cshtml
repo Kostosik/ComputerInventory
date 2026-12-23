@@ -1,4 +1,4 @@
-﻿@model Inventory.Core.Entities.OperatingSystemInfo?
+﻿@model Inventory.Core.Entities.Computer
 @using Inventory.Web.Presentation
 
 <details class="inventory-section">
@@ -6,7 +6,7 @@
 
     <div class="inventory-section-body">
 
-        @if (Model is { } os)
+        @if (Model.OperatingSystem is { } os)
         {
             <dl class="inventory-properties">
                 <dt>Название</dt>

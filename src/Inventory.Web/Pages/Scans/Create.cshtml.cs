@@ -5,6 +5,7 @@ using Inventory.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Inventory.Web.Pages.Scans;
 
@@ -14,6 +15,7 @@ public sealed class CreateModel(
     : PageModel
 {
     [BindProperty]
+    [BindRequired]
     public ScanScopeType ScopeType { get; set; } =
         ScanScopeType.All;
 
