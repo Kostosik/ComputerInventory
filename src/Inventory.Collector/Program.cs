@@ -2,6 +2,8 @@ using Inventory.Collector;
 using Inventory.Collector.Probes;
 using Inventory.Infrastructure.Persistence;
 using Inventory.Infrastructure.ActiveDirectory;
+using Inventory.Collector.Scanning;
+using Inventory.Infrastructure.Windows;
 
 if (args.Length > 0 && args[0] == "--probe")
 {
@@ -31,9 +33,13 @@ var connectionString = builder.Configuration
         "Connection string 'Inventory' is not configured.");
 
 builder.Services.AddInventoryPersistence(connectionString);
+builder.Services.AddWindowsInventory();
+
 builder.Services.AddSingleton<ActiveDirectoryDiscovery>();
 
 builder.Services.AddSingleton<ComputerDiscoveryUpdater>();
+
+builder.Services.AddSingleton<DirectoryDiscoveryService>();
 
 builder.Services.AddHostedService<Worker>();
 

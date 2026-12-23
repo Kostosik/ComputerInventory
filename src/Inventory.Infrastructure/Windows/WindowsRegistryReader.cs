@@ -17,36 +17,54 @@ public sealed class WindowsRegistryReader
     public IReadOnlyList<string> EnumerateSubKeys(
         CimSession session,
         string keyPath,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        TimeSpan? timeout = null)
     {
         using var result = Invoke(
             session,
             "EnumKey",
             keyPath,
             null,
-            cancellationToken);
+            cancellationToken,timeout);
 
         if (!HasResult(result, keyPath))
         {
             return Array.Empty<string>();
         }
 
-        return result.OutParameters["sNames"]?.Value
-            as string[] ?? Array.Empty<string>();
+        var parameter = result.OutParameters["sNames"];
+
+        if (parameter is null)
+        {
+            throw new InvalidOperationException(
+                "Registry enumeration returned no sNames parameter.");
+        }
+
+        return parameter.Value switch
+        {
+            null => Array.Empty<string>(),
+
+            string[] names => names,
+
+            _ => throw new InvalidOperationException(
+                "Registry enumeration returned invalid subkeys.")
+        };
     }
 
     public string? ReadString(
         CimSession session,
         string keyPath,
         string valueName,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        TimeSpan? timeout = null)
     {
         using var result = Invoke(
             session,
             "GetStringValue",
             keyPath,
             valueName,
-            cancellationToken);
+            cancellationToken,
+            timeout);
 
         if (!HasResult(result, keyPath))
         {
@@ -61,14 +79,15 @@ public sealed class WindowsRegistryReader
         CimSession session,
         string keyPath,
         string valueName,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        TimeSpan? timeout = null)
     {
         using var result = Invoke(
             session,
             "GetDWORDValue",
             keyPath,
             valueName,
-            cancellationToken);
+            cancellationToken,timeout);
 
         if (!HasResult(result, keyPath))
         {
@@ -84,7 +103,8 @@ public sealed class WindowsRegistryReader
         string methodName,
         string keyPath,
         string? valueName,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        TimeSpan? timeout)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -117,7 +137,8 @@ public sealed class WindowsRegistryReader
 
         using var options = new CimOperationOptions
         {
-            Timeout = TimeSpan.FromSeconds(30),
+            Timeout = timeout ?? TimeSpan.FromSeconds(30),
+
             CancellationToken = cancellationToken
         };
 
