@@ -1,4 +1,5 @@
 ﻿@page
+@model Inventory.Web.Pages.Settings.IndexModel
 
 @{
     ViewData["Title"] = "Настройки";
@@ -8,8 +9,258 @@
     <h1 class="page-title">Настройки</h1>
 </div>
 
-<div class="content-panel">
-    <p class="text-muted mb-0">
-        Параметры инвентаризации и расписание сканирования.
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success">
+        @message
+    </div>
+}
+
+<form method="post" class="settings-form">
+
+    <div asp-validation-summary="All"
+         class="text-danger">
+    </div>
+
+    <section class="content-panel mb-3">
+
+        <h2 class="h5 mb-3">
+            Active Directory
+        </h2>
+
+        <label asp-for="Input.SearchBaseDn"
+               class="form-label">
+            Область поиска (Distinguished Name)
+        </label>
+
+        <input asp-for="Input.SearchBaseDn"
+               class="form-control"
+               maxlength="4096"
+               placeholder="OU=Computers,DC=domain,DC=local" />
+
+        <div class="form-text">
+            Пустое значение — поиск от корня домена.
+        </div>
+
+        <span asp-validation-for="Input.SearchBaseDn"
+              class="text-danger">
+        </span>
+
+    </section>
+
+    <section class="content-panel mb-3">
+
+        <h2 class="h5 mb-3">
+            Расписание сканирования
+        </h2>
+
+        <div class="form-check mb-3">
+
+            <input asp-for="Input.ScheduleEnabled"
+                   class="form-check-input" />
+
+            <label asp-for="Input.ScheduleEnabled"
+                   class="form-check-label">
+
+                Включить автоматическое сканирование
+
+            </label>
+
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <label asp-for="Input.ScheduleDay"
+                       class="form-label">
+                    День недели
+                </label>
+
+                <select asp-for="Input.ScheduleDay"
+                        asp-items="Model.Days"
+                        class="form-select">
+                </select>
+
+                <span asp-validation-for="Input.ScheduleDay"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label asp-for="Input.ScheduleTime"
+                       class="form-label">
+                    Время запуска
+                </label>
+
+                <input asp-for="Input.ScheduleTime"
+                       asp-format="{0:HH:mm}"
+                       type="time"
+                       step="60"
+                       class="form-control"
+                       required />
+
+                <span asp-validation-for="Input.ScheduleTime"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="col-12">
+
+                <label asp-for="Input.TimeZone"
+                       class="form-label">
+                    Часовой пояс
+                </label>
+
+                <select asp-for="Input.TimeZone"
+                        asp-items="Model.TimeZones"
+                        class="form-select">
+                </select>
+
+                <span asp-validation-for="Input.TimeZone"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="form-text mt-3">
+            Сканирование выполняется один раз в неделю.
+            Если другое задание ожидает или выполняется,
+            запланированный запуск пропускается.
+        </div>
+
+    </section>
+
+    <section class="content-panel mb-3">
+
+        <h2 class="h5 mb-3">
+            Параметры выполнения
+        </h2>
+
+        <div class="mb-3">
+
+            <label asp-for="Input.MaxConcurrency"
+                   class="form-label">
+                Одновременных компьютеров
+            </label>
+
+            <input asp-for="Input.MaxConcurrency"
+                   type="number"
+                   min="1"
+                   max="32"
+                   class="form-control"
+                   required />
+
+            <div class="form-text">
+                Максимальное количество компьютеров,
+                обрабатываемых одновременно.
+            </div>
+
+            <span asp-validation-for="Input.MaxConcurrency"
+                  class="text-danger">
+            </span>
+
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+
+                <label asp-for="Input.ConnectionTimeout"
+                       class="form-label">
+                    Подключение, сек.
+                </label>
+
+                <input asp-for="Input.ConnectionTimeout"
+                       type="number"
+                       min="1"
+                       max="120"
+                       class="form-control"
+                       required />
+
+                <span asp-validation-for="Input.ConnectionTimeout"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label asp-for="Input.QueryTimeout"
+                       class="form-label">
+                    Запрос, сек.
+                </label>
+
+                <input asp-for="Input.QueryTimeout"
+                       type="number"
+                       min="1"
+                       max="300"
+                       class="form-control"
+                       required />
+
+                <span asp-validation-for="Input.QueryTimeout"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label asp-for="Input.ComputerTimeout"
+                       class="form-label">
+                    Компьютер, сек.
+                </label>
+
+                <input asp-for="Input.ComputerTimeout"
+                       type="number"
+                       min="10"
+                       max="1800"
+                       class="form-control"
+                       required />
+
+                <span asp-validation-for="Input.ComputerTimeout"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="form-text mt-3">
+            Тайм-аут компьютера ограничивает
+            продолжительность удалённого сбора данных.
+            Сохранение результатов выполняется отдельно.
+        </div>
+
+    </section>
+
+    <div class="d-flex flex-wrap gap-2">
+
+        <button type="submit"
+                class="btn btn-primary">
+
+            Сохранить настройки
+
+        </button>
+
+        <a asp-page="./Index"
+           class="btn btn-outline-secondary">
+
+            Отменить изменения
+
+        </a>
+
+    </div>
+
+    <p class="small text-muted mt-3">
+        Параметры выполнения применяются
+        при запуске следующего задания.
+        Перезапуск Collector не требуется.
     </p>
-</div>
+
+</form>

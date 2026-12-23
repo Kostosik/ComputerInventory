@@ -12,7 +12,15 @@
         {
             <dl class="inventory-properties">
                 <dt>Последнее завершённое задание</dt>
-                <dd>@result.ScanRunId</dd>
+
+                <dd>
+                    <a asp-page="/Scans/Details"
+                       asp-route-id="@result.ScanRunId">
+
+                        @result.ScanRunId
+
+                    </a>
+                </dd>
 
                 <dt>Результат задания для компьютера</dt>
                 <dd class="@StatusDisplay.ScanClass(result.Status)">

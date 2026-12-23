@@ -226,3 +226,54 @@ body {
     .selection-column .form-check-input {
         cursor: pointer;
     }
+.scan-stat {
+    border: 1px solid var(--app-border);
+    border-radius: 6px;
+    padding: 12px;
+    height: 100%;
+}
+
+.scan-result-details {
+    min-width: 160px;
+    max-width: 440px;
+    overflow-wrap: anywhere;
+}
+
+    .scan-result-details > summary {
+        cursor: pointer;
+    }
+
+.scan-category-result {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--app-border);
+}
+
+    .scan-category-result:last-child {
+        border-bottom: 0;
+    }
+
+.progress {
+    height: 10px;
+}
+
+.settings-form {
+    max-width: 960px;
+}
+
+    .settings-form .form-label {
+        font-weight: 500;
+    }
+
+    .settings-form .field-validation-error {
+        display: block;
+        margin-top: 4px;
+        font-size: 0.875rem;
+    }
+
+    .settings-form .validation-summary-valid {
+        display: none;
+    }
+
+    .settings-form .input-validation-error {
+        border-color: #dc3545;
+    }

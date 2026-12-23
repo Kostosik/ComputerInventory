@@ -106,7 +106,9 @@ public sealed class CreateModel(
         TempData["SuccessMessage"] =
             $"Задание {scanRunId} добавлено в очередь.";
 
-        return RedirectToPage("./Index");
+        return RedirectToPage(
+    "./Details",
+    new { id = scanRunId });
     }
 
     private async Task LoadSettingsAsync(

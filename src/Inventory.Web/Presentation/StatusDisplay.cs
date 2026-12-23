@@ -83,4 +83,50 @@ public static class StatusDisplay
             _ => "text-secondary"
         };
     }
+
+    public static string RunText(ScanRunStatus status)
+    {
+        return status switch
+        {
+            ScanRunStatus.Pending => "Ожидает",
+            ScanRunStatus.Running => "Выполняется",
+            ScanRunStatus.Completed => "Завершено",
+            ScanRunStatus.Failed => "Ошибка",
+            ScanRunStatus.Cancelled => "Отменено",
+            _ => "Неизвестно"
+        };
+    }
+
+    public static string RunClass(ScanRunStatus status)
+    {
+        return status switch
+        {
+            ScanRunStatus.Running => "text-primary",
+            ScanRunStatus.Completed => "text-success",
+            ScanRunStatus.Failed => "text-danger",
+            _ => "text-secondary"
+        };
+    }
+
+    public static string TriggerText(ScanTriggerType type)
+    {
+        return type switch
+        {
+            ScanTriggerType.Manual => "Ручной",
+            ScanTriggerType.Scheduled => "По расписанию",
+            _ => "Неизвестно"
+        };
+    }
+
+    public static string ScopeText(ScanScopeType type)
+    {
+        return type switch
+        {
+            ScanScopeType.All => "Все компьютеры",
+            ScanScopeType.OrganizationalUnit => "Подразделение AD",
+            ScanScopeType.SelectedComputers => "Выбранные компьютеры",
+            ScanScopeType.SingleComputer => "Один компьютер",
+            _ => "Неизвестно"
+        };
+    }
 }

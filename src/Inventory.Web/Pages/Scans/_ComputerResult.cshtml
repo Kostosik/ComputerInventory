@@ -1,0 +1,88 @@
+﻿@model Inventory.Web.Models.ScanComputerResultItem
+
+@using Inventory.Web.Presentation
+
+<tr>
+
+    <td>
+        <a asp-page="/Computers/Details"
+           asp-route-id="@Model.ComputerId"
+           class="fw-semibold">
+
+            @Model.Hostname
+
+        </a>
+
+        <div class="small text-muted">
+            @Model.Fqdn
+        </div>
+    </td>
+
+    <td class="@StatusDisplay.ScanClass(Model.Status)">
+        @StatusDisplay.ScanText(Model.Status)
+    </td>
+
+    <td>
+        @InventoryDisplay.Value(Model.StartedAt)
+    </td>
+
+    <td>
+        @InventoryDisplay.Value(Model.CompletedAt)
+    </td>
+
+    <td>
+
+        @if (Model.CategoryResults.Length > 0 ||
+             !string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <details class="scan-result-details">
+
+                <summary>Подробности</summary>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+                {
+                    <p class="text-danger small mt-2">
+                        @Model.ErrorMessage
+                    </p>
+                }
+
+                @foreach (var category in
+                    Model.CategoryResults.OrderBy(x => x.Category))
+                {
+                    <div class="scan-category-result">
+
+                        <div class="fw-semibold small">
+                            @InventoryDisplay.CategoryName(category.Category)
+                        </div>
+
+                        <div class="small @StatusDisplay.CategoryClass(category.Status)">
+                            @StatusDisplay.CategoryText(category.Status)
+                        </div>
+
+                        @if (category.Count.HasValue)
+                        {
+                            <div class="small text-muted">
+                                Записей: @category.Count
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(category.ErrorMessage))
+                        {
+                            <div class="small text-muted">
+                                @category.ErrorMessage
+                            </div>
+                        }
+
+                    </div>
+                }
+
+            </details>
+        }
+        else
+        {
+            <span class="text-muted">—</span>
+        }
+
+    </td>
+
+</tr>

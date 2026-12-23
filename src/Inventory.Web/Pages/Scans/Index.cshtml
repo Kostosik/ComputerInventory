@@ -1,29 +1,171 @@
 ﻿@page
+@model Inventory.Web.Pages.Scans.IndexModel
+
+@using Inventory.Core.Enums
+@using Inventory.Web.Presentation
 
 @{
     ViewData["Title"] = "Сканирование";
 }
 
 <div class="page-header">
-
     <h1 class="page-title">Сканирование</h1>
 
     <a asp-page="./Create"
        class="btn btn-primary">
         Новое сканирование
     </a>
+</div>
+
+<div class="content-panel mb-3">
+
+    <form method="get"
+          class="d-flex align-items-end flex-wrap gap-3">
+
+        <div>
+            <label asp-for="StatusFilter"
+                   class="form-label">
+                Статус задания
+            </label>
+
+            <select asp-for="StatusFilter"
+                    class="form-select">
+
+                <option value="">Все задания</option>
+
+                @foreach (var status in
+                    Enum.GetValues<ScanRunStatus>())
+                {
+                    <option value="@status">
+                        @StatusDisplay.RunText(status)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary">
+            Найти
+        </button>
+
+        <a asp-page="./Index"
+           class="btn btn-outline-secondary">
+            Сбросить
+        </a>
+
+        <span class="text-muted ms-auto">
+            Найдено: @Model.TotalCount
+        </span>
+
+    </form>
 
 </div>
 
-@if (TempData["SuccessMessage"] is string message)
-{
-    <div class="alert alert-success">
-        @message
-    </div>
-}
-
 <div class="content-panel">
-    <p class="text-muted mb-0">
-        Задания сканирования и результаты их выполнения.
-    </p>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p class="text-muted text-center py-4 mb-0">
+            Задания не найдены.
+        </p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover inventory-table">
+
+                <thead>
+                    <tr>
+                        <th>Создано</th>
+                        <th>Тип запуска</th>
+                        <th>Область</th>
+                        <th>Статус</th>
+                        <th>Обработано</th>
+                        <th>Инициатор</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-page="./Details"
+                                   asp-route-id="@item.Id">
+
+                                    @InventoryDisplay.Value(item.CreatedAt)
+
+                                </a>
+                            </td>
+
+                            <td>
+                                @StatusDisplay.TriggerText(item.TriggerType)
+                            </td>
+
+                            <td>
+                                @StatusDisplay.ScopeText(item.Scope.Type)
+                            </td>
+
+                            <td>
+                                <span class="@StatusDisplay.RunClass(item.Status)">
+                                    @StatusDisplay.RunText(item.Status)
+                                </span>
+
+                                @if (item.CancellationRequestedAt.HasValue &&
+                                     item.Status is (
+                                         ScanRunStatus.Pending or
+                                         ScanRunStatus.Running))
+                                {
+                                    <div class="small text-warning">
+                                        Запрошена отмена
+                                    </div>
+                                }
+                            </td>
+
+                            <td>
+                                @(item.TotalCount == 0
+                                    ? "—"
+                                    : $"{item.FinishedCount} / {item.TotalCount}")
+                            </td>
+
+                            <td>
+                                @InventoryDisplay.Value(item.RequestedBy)
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Страницы заданий">
+            <ul class="pagination pagination-sm mb-0">
+
+                @for (var number = Math.Max(1, Model.PageNumber - 3);
+                      number <= Math.Min(
+                          Model.TotalPages, Model.PageNumber + 3);
+                      number++)
+                {
+                    <li class="page-item @(number == Model.PageNumber ? "active" : "")">
+
+                        <a class="page-link"
+                           asp-page="./Index"
+                           asp-route-StatusFilter="@Model.StatusFilter"
+                           asp-route-PageNumber="@number">
+
+                            @number
+
+                        </a>
+
+                    </li>
+                }
+
+            </ul>
+        </nav>
+    }
+
 </div>

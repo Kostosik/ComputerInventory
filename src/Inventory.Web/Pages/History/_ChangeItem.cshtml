@@ -86,8 +86,16 @@
                     @InventoryDisplay.Value(Model.ComponentKey)
                 </dd>
 
-                <dt>Идентификатор задания</dt>
-                <dd>@Model.ScanRunId</dd>
+                <dt>Задание сканирования</dt>
+
+                <dd>
+                    <a asp-page="/Scans/Details"
+                       asp-route-id="@Model.ScanRunId">
+
+                        @Model.ScanRunId
+
+                    </a>
+                </dd>
 
             </dl>
 
