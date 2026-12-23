@@ -14,6 +14,7 @@ public sealed class ScanCoordinator(
     ScanResultManager resultManager,
     ComputerInventoryCollector inventoryCollector,
     InventoryUpdater inventoryUpdater,
+    IConfiguration configuration,
     ILogger<ScanCoordinator> logger)
 {
     private async Task<InventorySettings> LoadSettingsAsync(
@@ -335,6 +336,24 @@ public sealed class ScanCoordinator(
         var targets = await scopePreparer.PrepareAsync(
             scanRun,
             cancellationToken);
+
+        var maxTargets = configuration.GetValue<int?>(
+    "Scanning:MaxTargetsPerRun");
+
+        if (maxTargets is <= 0)
+        {
+            throw new InvalidOperationException(
+                "MaxTargetsPerRun must be positive.");
+        }
+
+        if (maxTargets.HasValue &&
+            targets.Count > maxTargets.Value)
+        {
+            throw new InvalidOperationException(
+                $"Scan target limit exceeded. " +
+                $"Targets: {targets.Count}. " +
+                $"Limit: {maxTargets.Value}.");
+        }
 
         var options = new ParallelOptions
         {
