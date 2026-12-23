@@ -4,7 +4,7 @@ namespace Inventory.Core.Entities;
 
 public sealed class NetworkAdapter
 {
-    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid Id { get; init; } = System.Guid.NewGuid();
 
     public required Guid ComputerId { get; init; }
 

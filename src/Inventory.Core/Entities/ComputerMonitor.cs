@@ -1,6 +1,6 @@
 ﻿namespace Inventory.Core.Entities;
 
-public sealed class Monitor
+public sealed class ComputerMonitor
 {
     public Guid Id { get; init; } = Guid.NewGuid();
 

@@ -4,10 +4,11 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Inventory.Infrastructure.Persistence.Configurations;
 
-internal sealed class MonitorConfiguration
-    : IEntityTypeConfiguration<Monitor>
+internal sealed class ComputerMonitorConfiguration
+    : IEntityTypeConfiguration<ComputerMonitor>
 {
-    public void Configure(EntityTypeBuilder<Monitor> builder)
+    public void Configure(
+        EntityTypeBuilder<ComputerMonitor> builder)
     {
         builder.ToTable("Monitors");
 

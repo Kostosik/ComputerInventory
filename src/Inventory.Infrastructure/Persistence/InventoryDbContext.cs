@@ -24,7 +24,8 @@ public sealed class InventoryDbContext(
 
     public DbSet<VideoAdapter> VideoAdapters => Set<VideoAdapter>();
 
-    public DbSet<Monitor> Monitors => Set<Monitor>();
+    public DbSet<ComputerMonitor> Monitors =>
+        Set<ComputerMonitor>();
 
     public DbSet<BiosInfo> BiosInfo => Set<BiosInfo>();
 

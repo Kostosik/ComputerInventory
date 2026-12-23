@@ -60,7 +60,7 @@ public sealed class Computer
 
     public ICollection<VideoAdapter> VideoAdapters { get; } = [];
 
-    public ICollection<Monitor> Monitors { get; } = [];
+    public ICollection<ComputerMonitor> Monitors { get; } = [];
 
     public ICollection<NetworkAdapter> NetworkAdapters { get; } = [];
 
