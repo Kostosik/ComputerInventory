@@ -36,7 +36,7 @@ builder.Services.AddInventoryPersistence(connectionString);
 builder.Services.AddWindowsInventory();
 
 builder.Services.AddSingleton<ActiveDirectoryDiscovery>();
-
+builder.Services.AddSingleton<InventoryUpdater>();
 builder.Services.AddSingleton<ComputerDiscoveryUpdater>();
 
 builder.Services.AddSingleton<DirectoryDiscoveryService>();

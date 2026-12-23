@@ -9,6 +9,7 @@ public sealed class DirectoryDiscoveryService(
     ILogger<DirectoryDiscoveryService> logger)
 {
     public async Task<DirectoryUpdateResult> DiscoverAsync(
+        Guid scanRunId,
         string domainController,
         string? searchBase,
         CancellationToken cancellationToken = default)
@@ -40,6 +41,7 @@ public sealed class DirectoryDiscoveryService(
             discoveryResult.Computers.Count);
 
         var updateResult = await updater.UpdateAsync(
+            scanRunId,
             discoveryResult,
             detectMissing: true,
             cancellationToken: cancellationToken);

@@ -1,4 +1,5 @@
 ﻿using Inventory.Core.Enums;
+using Inventory.Core.Models;
 
 namespace Inventory.Core.Models.Inventory;
 
@@ -90,5 +91,47 @@ public sealed record ComputerInventoryResult
     {
         get;
         init;
+    }
+
+    public CategoryResult[] GetCategoryResults()
+    {
+        return
+        [
+            GetResult(InventoryCategory.Computer, Computer),
+        GetResult(InventoryCategory.CurrentUser, CurrentUser),
+        GetResult(InventoryCategory.Processor, Processors),
+        GetResult(InventoryCategory.Memory, MemoryModules),
+        GetResult(InventoryCategory.Motherboard, Motherboard),
+        GetResult(InventoryCategory.Bios, Bios),
+        GetResult(InventoryCategory.PhysicalDisk, PhysicalDisks),
+        GetResult(InventoryCategory.LogicalDisk, LogicalDisks),
+        GetResult(InventoryCategory.VideoAdapter, VideoAdapters),
+        GetResult(InventoryCategory.Monitor, Monitors),
+        GetResult(InventoryCategory.OperatingSystem, OperatingSystem),
+        GetResult(InventoryCategory.NetworkAdapter, NetworkAdapters),
+        GetResult(InventoryCategory.InstalledApplication, InstalledApplications)
+        ];
+    }
+
+    private static CategoryResult GetResult<T>(
+        InventoryCategory category,
+        CollectedCategory<T>? collected)
+    {
+        if (collected is null)
+        {
+            return new CategoryResult
+            {
+                Category = category,
+                Status = CategoryStatus.NotCollected
+            };
+        }
+
+        if (collected.Result.Category != category)
+        {
+            throw new InvalidOperationException(
+                $"Unexpected result for category {category}.");
+        }
+
+        return collected.Result;
     }
 }

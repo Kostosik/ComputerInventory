@@ -3,6 +3,8 @@ using Inventory.Core.Enums;
 using Inventory.Core.Models;
 using Inventory.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Inventory.Core.Models.Inventory;
+using Inventory.Core.Services;
 
 namespace Inventory.Infrastructure.ActiveDirectory;
 
@@ -10,6 +12,7 @@ public sealed class ComputerDiscoveryUpdater(
     IDbContextFactory<InventoryDbContext> contextFactory)
 {
     public async Task<DirectoryUpdateResult> UpdateAsync(
+        Guid scanRunId,
         DirectoryDiscoveryResult discovery,
         bool detectMissing,
         CancellationToken cancellationToken = default)
@@ -26,6 +29,28 @@ public sealed class ComputerDiscoveryUpdater(
             await contextFactory.CreateDbContextAsync(
                 cancellationToken);
 
+        // Проверяем состояние сканирования.
+        var scanRun = await context.ScanRuns
+            .SingleAsync(
+                x => x.Id == scanRunId,
+                cancellationToken);
+
+        if (scanRun.Status != ScanRunStatus.Running)
+        {
+            throw new InvalidOperationException(
+                "Directory discovery requires a running scan.");
+        }
+
+        // Проверяем, не было ли обнаружение уже выполнено.
+        if (await context.ScanResults.AnyAsync(
+                x => x.ScanRunId == scanRunId,
+                cancellationToken))
+        {
+            throw new InvalidOperationException(
+                "Scan results have already been initialized.");
+        }
+
+        // Существующий код.
         var existingComputers = await context.Computers
             .Include(x => x.DirectoryInfo)
             .Where(x => discoveredGuids.Contains(x.AdObjectGuid))
@@ -85,15 +110,29 @@ public sealed class ComputerDiscoveryUpdater(
                 existingCount++;
             }
 
-            UpdateComputer(
+            var scanResult = CreateScanResult(
+                context,
+                scanRunId,
+                computer,
+                discovery.ObservedAt,
+                CategoryStatus.Success,
+                missing: false);
+
+            var changeContext = new InventoryChangeContext(
+                computer.Id,
+                scanResult.Id,
+                discovery.ObservedAt);
+
+            var change = DirectoryInventoryUpdater.Update(
                 computer,
                 discovered,
-                discovery.ObservedAt,
-                directoryStatus);
+                changeContext,
+                completeDiscovery: true);
 
-            UpdateDirectoryInfo(
-                computer,
-                discovered);
+            if (change is not null)
+            {
+                context.InventoryChanges.Add(change);
+            }
 
             if (detectMissing)
             {
@@ -105,6 +144,7 @@ public sealed class ComputerDiscoveryUpdater(
         var missingCount = detectMissing
             ? await MarkMissingAsync(
                 context,
+                scanRunId,
                 discovery,
                 discoveredGuids,
                 cancellationToken)
@@ -187,10 +227,11 @@ public sealed class ComputerDiscoveryUpdater(
     }
 
     private static async Task<int> MarkMissingAsync(
-    InventoryDbContext context,
-    DirectoryDiscoveryResult discovery,
-    Guid[] discoveredGuids,
-    CancellationToken cancellationToken)
+        InventoryDbContext context,
+        Guid scanRunId,
+        DirectoryDiscoveryResult discovery,
+        Guid[] discoveredGuids,
+        CancellationToken cancellationToken)
     {
         var candidates = await context.Computers
             .Include(x => x.DirectoryInfo)
@@ -224,12 +265,70 @@ public sealed class ComputerDiscoveryUpdater(
                 continue;
             }
 
-            computer.DirectoryStatus =
-                DirectoryStatus.Missing;
+            var scanResult = CreateScanResult(
+                context,
+                scanRunId,
+                computer,
+                discovery.ObservedAt,
+                CategoryStatus.Success,
+                missing: true);
+
+            var changeContext = new InventoryChangeContext(
+                computer.Id,
+                scanResult.Id,
+                discovery.ObservedAt);
+
+            var change = DirectoryInventoryUpdater.MarkMissing(
+                computer,
+                changeContext);
+
+            if (change is not null)
+            {
+                context.InventoryChanges.Add(change);
+            }
 
             missingCount++;
         }
 
         return missingCount;
+    }
+
+    private static ScanResult CreateScanResult(
+    InventoryDbContext context,
+    Guid scanRunId,
+    Computer computer,
+    DateTimeOffset observedAt,
+    CategoryStatus categoryStatus,
+    bool missing)
+    {
+        var result = new ScanResult
+        {
+            ScanRunId = scanRunId,
+
+            ComputerId = computer.Id,
+
+            Computer = computer,
+
+            Status = ScanResultStatus.Pending,
+
+            CategoryResults =
+            [
+                new CategoryResult
+            {
+                Category =
+                    InventoryCategory.ActiveDirectory,
+
+                Status = categoryStatus,
+
+                Count = missing ? 0 : 1,
+
+                ObservedAt = observedAt
+            }
+            ]
+        };
+
+        context.ScanResults.Add(result);
+
+        return result;
     }
 }

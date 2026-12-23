@@ -188,15 +188,15 @@ public sealed class ComputerInventoryCollector(
         ComputerInventoryResult result,
         string? errorMessage = null)
     {
-        var categories = GetCategoryResults(result);
+        var categories = result.GetCategoryResults();
 
         var hasData = categories.Any(
-            x => x?.Status is
+            x => x.Status is
                 CategoryStatus.Success or
                 CategoryStatus.Partial);
 
         var allSuccessful = categories.All(
-            x => x?.Status == CategoryStatus.Success);
+            x => x.Status == CategoryStatus.Success);
 
         var status =
             allSuccessful && errorMessage is null
@@ -213,26 +213,5 @@ public sealed class ComputerInventoryCollector(
 
             ErrorMessage = errorMessage
         };
-    }
-
-    private static CategoryResult?[] GetCategoryResults(
-        ComputerInventoryResult result)
-    {
-        return
-        [
-            result.Computer?.Result,
-            result.CurrentUser?.Result,
-            result.Processors?.Result,
-            result.MemoryModules?.Result,
-            result.Motherboard?.Result,
-            result.Bios?.Result,
-            result.PhysicalDisks?.Result,
-            result.LogicalDisks?.Result,
-            result.VideoAdapters?.Result,
-            result.Monitors?.Result,
-            result.OperatingSystem?.Result,
-            result.NetworkAdapters?.Result,
-            result.InstalledApplications?.Result
-        ];
     }
 }
