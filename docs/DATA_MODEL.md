@@ -1,11 +1,11 @@
 # Модель данных
 
-17 таблиц. Логическая схема до реализации; типы и ограничения уточняются на реальных данных. UUID внутренние ключи, PostgreSQL uuid/text/integer/bigint/boolean/date/timestamptz/jsonb, UTC, enum integer со стабильными значениями. Неизвестные характеристики nullable.
+17 DbSet подтверждены InventoryDbContext. Ниже логическая схема; точные типы, ограничения и индексы определяются EF-конфигурациями и миграциями. Полная сверка каждого поля и ограничения ещё не выполнена. UUID внутренние ключи, PostgreSQL uuid/text/integer/bigint/boolean/date/timestamptz/jsonb, UTC, enum integer со стабильными значениями. Неизвестные характеристики nullable.
 
 | Таблица | Поля (помимо ключей) |
 |---|---|
-| Computers | AdObjectGuid, Hostname, Fqdn, Domain, Manufacturer, Model, SerialNumber, HardwareUuid, SystemType, ChassisTypes, CurrentUser, CurrentUserObservedAt, FirstDiscoveredAt, LastDiscoveredAt, LastScanAt, LastSuccessfulScanAt, LastScanStatus, DirectoryStatus |
-| ComputerDirectoryInfo | DistinguishedName, SamAccountName, Description, UserAccountControl, OperatingSystem, OperatingSystemVersion, CreatedAt, ChangedAt, LastLogonTimestamp |
+| Computers | AdObjectGuid, Hostname, Fqdn, Domain, Manufacturer, Model, SerialNumber, HardwareUuid, SystemType, ChassisTypes, CurrentUser, CurrentUserObservedAt, FirstDiscoveredAt, LastDiscoveredAt, LastScanAt, LastSuccessfulScanAt, LastScanStatus, DirectoryStatus, BaselineCategories |
+| ComputerDirectoryInfo | DistinguishedName, SamAccountName, Description, UserAccountControl, OperatingSystem, OperatingSystemVersion, CreatedAt, ChangedAt, LastLogonTimestamp, LastDiscoverySearchBaseDn |
 | Processors | Name, Manufacturer, DeviceId, ProcessorId, SocketDesignation, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, DataWidth, Architecture, L2CacheSize, L3CacheSize |
 | MemoryModules | Manufacturer, PartNumber, SerialNumber, CapacityBytes, Speed, ConfiguredSpeed, MemoryType, FormFactor, DeviceLocator, BankLabel |
 | Motherboards | Manufacturer, Product, SerialNumber, Version |
@@ -18,7 +18,7 @@
 | NetworkAdapters | Name, Manufacturer, PnpDeviceId, Guid, MacAddress, AdapterType, PhysicalAdapter, Speed, ConnectionStatus, Addresses, Gateways, DnsServers, DhcpEnabled |
 | InstalledApplications | Name, Version, Publisher, InstallDate, EstimatedSizeBytes, InstallLocation, InstallScope, Source, UserSid, IsSystemComponent, ReleaseType |
 | InventoryChanges | ComputerId, ScanResultId, DetectedAt, Category, ComponentKey, ComponentName, ChangeType, OldValues, NewValues |
-| ScanRuns | TriggerType, Status, CreatedAt, StartedAt, CompletedAt, RequestedBy, Scope, ErrorMessage |
+| ScanRuns | TriggerType, Status, CreatedAt, StartedAt, CompletedAt, RequestedBy, Scope, ErrorMessage, CancellationRequestedAt |
 | ScanResults | ScanRunId, ComputerId, Status, StartedAt, CompletedAt, ErrorMessage, CategoryResults |
 | InventorySettings | singleton Id, SearchBaseDn, ScheduleEnabled, ScheduleDay, ScheduleTime, TimeZone, MaxConcurrency, ConnectionTimeout, QueryTimeout, ComputerTimeout |
 
@@ -33,3 +33,11 @@ Added/Modified/Removed, одна запись на компонент за ре�
 
 ## Индексы и хранение
 Computers: AdObjectGuid unique, Hostname, LastScanStatus, DirectoryStatus. Коллекции: unique ComputerId/ComponentKey. InstalledApplications.Name; InventoryChanges (ComputerId, DetectedAt), DetectedAt; ScanResults (ScanRunId, ComputerId) unique, (ComputerId, CompletedAt); ScanRuns.CreatedAt. FK и дополнительные индексы по запросам. Addresses jsonb (address/prefixLength), gateways/DNS inet[] либо эквивалентное отображение Npgsql после проверки. Не создавать отдельные каталоги ПО, оборудования, VLAN, агрегаты или EAV. Общие объёмы и счётчики вычисляются запросами; неизвестные значения не выдаются за ноль. Поиск средствами БД.
+
+## Миграции
+- InitialCreate — исходная схема.
+- AddDiscoverySearchBase — nullable text LastDiscoverySearchBaseDn в ComputerDirectoryInfo.
+- AddInventoryBaseline — integer[] BaselineCategories в Computers, пустой массив по умолчанию.
+- AddScanCancellation — nullable timestamptz CancellationRequestedAt в ScanRuns.
+
+Источники: src/Inventory.Infrastructure/Persistence/Migrations и src/Inventory.Core/Entities. BaselineCategories хранит категории с установленной базовой линией; CancellationRequestedAt фиксирует запрос отмены, а не завершение операции. Оценка роста БД: [PERFORMANCE.md](PERFORMANCE.md).
