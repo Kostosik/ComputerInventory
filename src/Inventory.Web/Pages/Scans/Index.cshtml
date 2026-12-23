@@ -5,8 +5,22 @@
 }
 
 <div class="page-header">
+
     <h1 class="page-title">Сканирование</h1>
+
+    <a asp-page="./Create"
+       class="btn btn-primary">
+        Новое сканирование
+    </a>
+
 </div>
+
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success">
+        @message
+    </div>
+}
 
 <div class="content-panel">
     <p class="text-muted mb-0">

@@ -102,6 +102,32 @@
     </form>
 </div>
 
+<form id="selectedScanForm"
+      method="post"
+      asp-page="/Scans/Create">
+
+    <input type="hidden"
+           name="ScopeType"
+           value="SelectedComputers" />
+
+    <div class="d-flex align-items-center gap-3 mb-3">
+
+        <button id="scanSelectedButton"
+                type="submit"
+                class="btn btn-primary"
+                disabled>
+            Сканировать выбранные
+        </button>
+
+        <span id="selectedComputerCount"
+              class="text-muted">
+            Выбрано: 0
+        </span>
+
+    </div>
+
+</form>
+
 <div class="content-panel">
 
     @if (Model.Items.Count == 0)
@@ -116,6 +142,12 @@
             <table class="table table-hover inventory-table">
                 <thead>
                     <tr>
+                        <th class="selection-column">
+                            <input type="checkbox"
+                                   id="selectAllComputers"
+                                   class="form-check-input"
+                                   aria-label="Выбрать все компьютеры на странице" />
+                        </th>
                         <th>Компьютер</th>
                         <th>Производитель / модель</th>
                         <th>Серийный номер</th>
@@ -129,6 +161,20 @@
                     @foreach (var item in Model.Items)
                     {
                         <tr>
+                            <td class="selection-column">
+
+                                @if (item.DirectoryStatus == DirectoryStatus.Active &&
+                                     !string.IsNullOrWhiteSpace(item.Fqdn))
+                                {
+                                    <input type="checkbox"
+                                           class="form-check-input computer-selection"
+                                           name="ComputerIds"
+                                           value="@item.Id"
+                                           form="selectedScanForm"
+                                           aria-label="Выбрать @item.Hostname" />
+                                }
+
+                            </td>
                             <td>
                                 <a asp-page="./Details"
                                    asp-route-id="@item.Id"
@@ -226,3 +272,9 @@
         </div>
     }
 </div>
+
+@section Scripts {
+    <script src="~/js/computer-selection.js"
+            asp-append-version="true">
+    </script>
+}

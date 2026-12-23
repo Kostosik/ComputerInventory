@@ -40,6 +40,29 @@
 
     </a>
 
+    @if (computer.DirectoryStatus ==
+        Inventory.Core.Enums.DirectoryStatus.Active &&
+    !string.IsNullOrWhiteSpace(computer.Fqdn))
+{
+    <form method="post"
+          asp-page="/Scans/Create">
+
+        <input type="hidden"
+               name="ScopeType"
+               value="SingleComputer" />
+
+        <input type="hidden"
+               name="ComputerIds"
+               value="@computer.Id" />
+
+        <button type="submit"
+                class="btn btn-primary">
+            Сканировать
+        </button>
+
+    </form>
+}
+
 </div>
 </div>
 

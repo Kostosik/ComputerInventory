@@ -1,0 +1,101 @@
+﻿@page
+@model Inventory.Web.Pages.Scans.CreateModel
+
+@using Inventory.Core.Enums
+@using Inventory.Web.Presentation
+
+@{
+    ViewData["Title"] = "Новое сканирование";
+}
+
+<div class="mb-3">
+    <a asp-page="./Index">← Сканирование</a>
+</div>
+
+<div class="page-header">
+    <h1 class="page-title">
+        Новое сканирование
+    </h1>
+</div>
+
+<div class="content-panel mb-3">
+
+    <div asp-validation-summary="All"
+         class="text-danger">
+    </div>
+
+    <h2 class="h5">Все компьютеры</h2>
+
+    <p class="text-muted">
+        Обнаружение компьютеров в Active Directory
+        и сбор инвентаризации.
+    </p>
+
+    <dl class="inventory-properties">
+
+        <dt>Область поиска AD</dt>
+
+        <dd>
+            @(Model.DefaultSearchBaseDn
+                ?? "Корень домена")
+        </dd>
+
+    </dl>
+
+    <form method="post">
+
+        <input type="hidden"
+               name="ScopeType"
+               value="@ScanScopeType.All" />
+
+        <button type="submit"
+                class="btn btn-primary">
+            Запустить сканирование
+        </button>
+
+    </form>
+
+</div>
+
+<div class="content-panel">
+
+    <h2 class="h5">Подразделение Active Directory</h2>
+
+    <p class="text-muted">
+        Обнаружение и сканирование компьютеров
+        в указанной области AD.
+    </p>
+
+    <form method="post">
+
+        <input type="hidden"
+               name="ScopeType"
+               value="@ScanScopeType.OrganizationalUnit" />
+
+        <div class="mb-3">
+
+            <label asp-for="SearchBaseDn"
+                   class="form-label">
+                Distinguished Name
+            </label>
+
+            <input asp-for="SearchBaseDn"
+                   class="form-control"
+                   maxlength="4096"
+                   placeholder="OU=Computers,DC=domain,DC=local"
+                   required />
+
+            <span asp-validation-for="SearchBaseDn"
+                  class="text-danger">
+            </span>
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary">
+            Сканировать подразделение
+        </button>
+
+    </form>
+
+</div>
