@@ -1,7 +1,39 @@
 using Inventory.Collector;
+using Inventory.Collector.Probes;
+
+if (args.Length > 0 && args[0] == "--probe")
+{
+    if (args.Length < 2)
+    {
+        Console.Error.WriteLine("Probe name is required.");
+
+        return 1;
+    }
+
+    return args[1] switch
+    {
+        "ldap" => LdapProbe.Run(args[2..]),
+        "cim" => CimProbe.Run(args[2..]),
+        "registry" => RegistryProbe.Run(args[2..]),
+        "storage" => StorageProbe.Run(args[2..]),
+        "monitor" => MonitorProbe.Run(args[2..]),
+        _ => UnknownProbe()
+    };
+}
 
 var builder = Host.CreateApplicationBuilder(args);
+
 builder.Services.AddHostedService<Worker>();
 
 var host = builder.Build();
+
 host.Run();
+
+return 0;
+
+static int UnknownProbe()
+{
+    Console.Error.WriteLine("Unknown probe.");
+
+    return 1;
+}
