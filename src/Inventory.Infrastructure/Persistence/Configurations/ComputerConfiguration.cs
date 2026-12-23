@@ -27,6 +27,11 @@ internal sealed class ComputerConfiguration
 
         builder.HasIndex(x => x.Hostname);
 
+        builder.Property(x => x.BaselineCategories)
+    .HasColumnType("integer[]")
+    .HasDefaultValueSql("ARRAY[]::integer[]")
+    .IsRequired();
+
         builder.HasIndex(x => x.LastScanStatus);
 
         builder.HasIndex(x => x.DirectoryStatus);

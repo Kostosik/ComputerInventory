@@ -285,9 +285,7 @@ public sealed class PhysicalDiskCollector(
         {
             Result = result.Result with
             {
-                Status = result.Items.Count > 0
-                    ? CategoryStatus.Partial
-                    : CategoryStatus.Failed,
+                Status = result.Result.Status,
 
                 ErrorMessage = string.Join("; ", errors)
             }

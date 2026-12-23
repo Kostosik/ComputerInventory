@@ -40,6 +40,8 @@ public sealed class Computer
 
     public ScanResultStatus? LastScanStatus { get; set; }
 
+    public InventoryCategory[] BaselineCategories { get; set; } = [];
+
     public required DirectoryStatus DirectoryStatus { get; set; }
 
     public ComputerDirectoryInfo? DirectoryInfo { get; set; }

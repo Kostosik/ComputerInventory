@@ -62,6 +62,12 @@ namespace Inventory.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("AdObjectGuid")
                         .HasColumnType("uuid");
 
+                    b.PrimitiveCollection<int[]>("BaselineCategories")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer[]")
+                        .HasDefaultValueSql("ARRAY[]::integer[]");
+
                     b.PrimitiveCollection<int[]>("ChassisTypes")
                         .HasColumnType("integer[]");
 

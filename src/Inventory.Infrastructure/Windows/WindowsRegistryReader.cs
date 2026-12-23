@@ -71,8 +71,16 @@ public sealed class WindowsRegistryReader
             return null;
         }
 
-        return result.OutParameters["sValue"]?.Value
-            as string;
+        var parameter = result.OutParameters["sValue"];
+
+        if (parameter?.Value is not string value)
+        {
+            throw new InvalidOperationException(
+                $"Invalid registry string value: " +
+                $"{keyPath}\\{valueName}.");
+        }
+
+        return value;
     }
 
     public uint? ReadDword(
@@ -94,8 +102,16 @@ public sealed class WindowsRegistryReader
             return null;
         }
 
-        return result.OutParameters["uValue"]?.Value
-            is uint value ? value : null;
+        var parameter = result.OutParameters["uValue"];
+
+        if (parameter?.Value is not uint value)
+        {
+            throw new InvalidOperationException(
+                $"Invalid registry DWORD value: " +
+                $"{keyPath}\\{valueName}.");
+        }
+
+        return value;
     }
 
     private static CimMethodResult Invoke(
