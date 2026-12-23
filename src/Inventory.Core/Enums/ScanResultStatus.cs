@@ -8,5 +8,6 @@ public enum ScanResultStatus
     Partial = 3,
     Unreachable = 4,
     Failed = 5,
-    Cancelled = 6
+    Cancelled = 6,
+    Skipped = 7
 }

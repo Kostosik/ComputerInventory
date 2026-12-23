@@ -4,6 +4,7 @@ using Inventory.Infrastructure.Persistence;
 using Inventory.Infrastructure.ActiveDirectory;
 using Inventory.Collector.Scanning;
 using Inventory.Infrastructure.Windows;
+using Inventory.Collector.Scheduling;
 
 if (args.Length > 0 && args[0] == "--probe")
 {
@@ -40,7 +41,9 @@ builder.Services.AddSingleton<InventoryUpdater>();
 builder.Services.AddSingleton<ComputerDiscoveryUpdater>();
 
 builder.Services.AddSingleton<DirectoryDiscoveryService>();
-
+builder.Services.AddSingleton<ScanScopePreparer>();
+builder.Services.AddSingleton<ScanCoordinator>();
+builder.Services.AddSingleton<ScanScheduler>();
 builder.Services.AddHostedService<Worker>();
 
 var host = builder.Build();

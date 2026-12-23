@@ -170,14 +170,15 @@ public sealed class InventoryUpdater(
     }
 
     private static bool IsCompleted(
-    ScanResultStatus status)
+        ScanResultStatus status)
     {
         return status is
             ScanResultStatus.Success or
             ScanResultStatus.Partial or
             ScanResultStatus.Failed or
             ScanResultStatus.Unreachable or
-            ScanResultStatus.Cancelled;
+            ScanResultStatus.Cancelled or
+            ScanResultStatus.Skipped;
     }
 
     private static void ValidateResult(
@@ -191,7 +192,8 @@ public sealed class InventoryUpdater(
                 "Computer identifier is empty.");
         }
 
-        if (!IsCompleted(result.Status))
+        if (!IsCompleted(result.Status) ||
+    result.Status == ScanResultStatus.Skipped)
         {
             throw new ArgumentException(
                 "Inventory result is not completed.");

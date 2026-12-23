@@ -17,7 +17,8 @@ public static class PersistenceExtensions
             {
                 options.UseNpgsql(connectionString);
             });
-
+        services.AddSingleton<ScanRunQueue>();
+        services.AddSingleton<ScanResultManager>();
         return services;
     }
 }

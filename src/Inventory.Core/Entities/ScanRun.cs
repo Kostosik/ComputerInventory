@@ -19,6 +19,8 @@ public sealed class ScanRun
 
     public DateTimeOffset? CompletedAt { get; set; }
 
+    public DateTimeOffset? CancellationRequestedAt { get; set; }
+
     public string? RequestedBy { get; init; }
 
     public required ScanScope Scope { get; init; }
