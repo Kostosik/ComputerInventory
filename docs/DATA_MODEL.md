@@ -41,3 +41,5 @@ Computers: AdObjectGuid unique, Hostname, LastScanStatus, DirectoryStatus. Ко�
 - AddScanCancellation — nullable timestamptz CancellationRequestedAt в ScanRuns.
 
 Источники: src/Inventory.Infrastructure/Persistence/Migrations и src/Inventory.Core/Entities. BaselineCategories хранит категории с установленной базовой линией; CancellationRequestedAt фиксирует запрос отмены, а не завершение операции. Оценка роста БД: [PERFORMANCE.md](PERFORMANCE.md).
+
+ScanRunConfiguration задаёт индекс CreatedAt, составной индекс Status/CreatedAt и условный уникальный индекс UX_ScanRuns_SingleRunning для Status = 1 (Running). Это ограничение состояния БД, не блокировка работающего процесса. См. R-16 в [RISKS.md](RISKS.md).
